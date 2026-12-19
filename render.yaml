@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: orbit-study-planner
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: MENTOR_INVITE_CODE
+        sync: false

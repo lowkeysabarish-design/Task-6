@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="description" content="Plan your studies, track assignments, and get a little help staying on course.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <title>Orbit — Student planner</title>
+  </head>
+  <body>
+    <div id="app" aria-live="polite">
+      <main class="startup-message"><h1>Loading Orbit…</h1></main>
+    </div>
+    <script>
+      window.addEventListener("error", function (e) {
+        var app = document.getElementById("app");
+        if (app && /Loading Orbit/.test(app.textContent)) {
+          app.innerHTML = '<main class="startup-message"><h1>Orbit could not start</h1><p>' + String(e.message).replace(/</g, "&lt;") + '</p><p>Press Ctrl+Shift+R to reload.</p></main>';
+        }
+      });
+    </script>
+    <script src="local-auth.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>

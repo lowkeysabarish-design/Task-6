@@ -1,0 +1,2811 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="description" content="Plan your studies, track assignments, and get a little help staying on course.">    <style>
+:root {
+  color-scheme: light;
+  --ink: #20233a;
+  --muted: #767b91;
+  --line: #e8eaf2;
+  --paper: #fff;
+  --canvas: #f6f7fb;
+  --primary: #6255d8;
+  --primary-soft: #efedff;
+  --mint: #e3f7ef;
+  --green: #14835e;
+  --amber: #fff2d6;
+  --red: #c54955;
+  --shadow: 0 14px 40px rgb(34 38 74 / 7%);
+  --coral: #ff8a73;
+  --sun: #ffc96b;
+  font-family: "Aptos", "Segoe UI", "Helvetica Neue", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+.startup-message { max-width: 34rem; margin: 12vh auto; padding: 2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); line-height: 1.6; }
+.startup-message h1 { margin-top: 0; }
+
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, .9fr); background: var(--paper); }
+.auth-art { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 46px 8vw 48px; color: white; background: radial-gradient(circle at 75% 23%, #7770f7 0, transparent 26%), linear-gradient(145deg, #332e9e, #5752d4 57%, #8b87f4); }
+.auth-art::before, .auth-art::after { position: absolute; content: ""; border: 1px solid rgb(255 255 255 / 22%); border-radius: 50%; pointer-events: none; }
+.auth-art::before { width: 430px; height: 430px; right: -120px; top: 14%; }
+.auth-art::after { width: 300px; height: 300px; right: -55px; top: 23%; }
+.brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; font-size: 21px; font-weight: 800; letter-spacing: -.7px; }
+.brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 12px; background: rgb(255 255 255 / 17%); font-size: 19px; }
+.art-copy { position: relative; z-index: 1; max-width: 470px; padding: 35px 0; }
+.art-copy h1 { margin: 0 0 18px; font-size: clamp(38px, 5vw, 64px); line-height: 1.07; letter-spacing: -2.7px; }
+.art-copy p { max-width: 400px; margin: 0; color: rgb(255 255 255 / 79%); font-size: 17px; line-height: 1.7; }
+.art-note { position: relative; z-index: 1; color: rgb(255 255 255 / 72%); font-size: 13px; }
+.auth-panel { display: grid; place-items: center; padding: 42px 28px; }
+.auth-card { width: min(100%, 410px); }
+.auth-card h2 { margin: 0 0 8px; font-size: 29px; letter-spacing: -.8px; }
+.auth-intro { margin: 0 0 30px; color: var(--muted); line-height: 1.6; }
+.field { display: grid; gap: 8px; margin: 16px 0; }
+.field label { color: #454961; font-size: 13px; font-weight: 700; }
+.field input, .field select, .field textarea { width: 100%; min-height: 47px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; outline: 0; background: var(--paper); color: var(--ink); transition: border-color .2s, box-shadow .2s; }
+.field textarea { min-height: 90px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #817af2; box-shadow: 0 0 0 3px rgb(79 70 229 / 11%); }
+.field small, .hint { color: var(--muted); font-size: 12px; line-height: 1.55; }
+.button { display: inline-flex; min-height: 43px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; font-weight: 700; transition: transform .16s, background .16s; }
+.button:hover { transform: translateY(-1px); }
+.button:disabled { cursor: wait; opacity: .7; transform: none; }
+.button.primary { color: white; background: var(--primary); }
+.button.primary:hover { background: #4038cb; }
+.button.secondary { color: var(--ink); border-color: var(--line); background: var(--paper); }
+.button.ghost { color: var(--muted); background: transparent; }
+.button.danger { color: var(--red); background: #fff1f2; }
+.button.full { width: 100%; margin-top: 6px; }
+.auth-switch { margin-top: 22px; color: var(--muted); text-align: center; font-size: 14px; }
+.link-button { padding: 0; border: 0; color: var(--primary); background: none; font-weight: 700; }
+.notice { margin-top: 18px; padding: 12px 14px; border-radius: 10px; color: #63677e; background: #f5f6fb; font-size: 12px; line-height: 1.55; }
+.error-message { min-height: 20px; margin: 10px 0 0; color: var(--red); font-size: 13px; }
+
+.layout { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+.sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 25px 17px 18px; border-right: 1px solid var(--line); background: var(--paper); }
+.sidebar .brand { margin: 0 12px 38px; color: var(--ink); }
+.nav-label { margin: 0 12px 10px; color: #9a9daf; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+.nav-list { display: grid; gap: 5px; }
+.nav-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; border-radius: 9px; color: #777b91; background: transparent; text-align: left; font-weight: 600; }
+.nav-item:hover { color: var(--ink); background: #f7f7fb; }
+.nav-item.active { color: var(--primary); background: var(--primary-soft); }
+.nav-icon { width: 20px; text-align: center; font-size: 17px; }
+.side-spacer { flex: 1; }
+.profile-mini { display: flex; align-items: center; gap: 11px; padding: 14px 7px 5px; border-top: 1px solid var(--line); }
+.avatar { width: 36px; height: 36px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 50%; color: var(--primary); background: var(--primary-soft); font-weight: 800; }
+.profile-info { min-width: 0; flex: 1; }
+.profile-info strong, .profile-info small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-info strong { font-size: 13px; }
+.profile-info small { margin-top: 3px; color: var(--muted); font-size: 11px; text-transform: capitalize; }
+.main-area { min-width: 0; }
+.topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(20px, 4vw, 54px); border-bottom: 1px solid var(--line); background: rgb(255 255 255 / 82%); }
+.topbar-title { font-size: 15px; font-weight: 700; }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.connection-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 20px; color: var(--green); background: var(--mint); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.connection-pill.offline { color: #9b6700; background: var(--amber); }
+.connection-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.content { width: min(1160px, 100%); margin: 0 auto; padding: 38px clamp(20px, 4vw, 54px) 60px; }
+.page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 26px; }
+.eyebrow { margin: 0 0 8px; color: var(--primary); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+.page-heading h1 { margin: 0; font-size: clamp(25px, 3vw, 33px); letter-spacing: -1.1px; }
+.page-heading p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(270px, .9fr); gap: 20px; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.stat-card, .panel, .welcome-card { border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: 0 3px 14px rgb(34 38 74 / 2%); }
+.stat-card { min-height: 116px; padding: 18px; }
+.stat-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+.stat-value { display: block; margin-top: 13px; font-size: 27px; font-weight: 800; letter-spacing: -.6px; }
+.stat-caption { margin-top: 3px; color: var(--muted); font-size: 11px; }
+.progress-dashboard { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(220px, .75fr); gap: 16px; margin-bottom: 20px; align-items: stretch; }
+.progress-panel, .recent-wins-panel { min-width: 0; overflow: hidden; }
+.progress-panel { background: radial-gradient(circle at 0 0, rgb(98 85 216 / 8%), transparent 42%), var(--paper); }
+.progress-panel-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(230px, .95fr); gap: 18px; align-items: center; }
+.progress-overview { display: flex; align-items: center; gap: 17px; min-width: 0; }
+.progress-ring { position: relative; width: 124px; flex: 0 0 auto; aspect-ratio: 1; }
+.progress-ring svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.progress-ring-track, .progress-ring-value { fill: none; stroke-width: 9; }
+.progress-ring-track { stroke: var(--line); }
+.progress-ring-value { stroke: var(--primary); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.progress-ring-label { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1px; }
+.progress-ring-label strong { font-size: 27px; letter-spacing: -1px; }
+.progress-ring-label span { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.progress-copy { min-width: 0; }
+.progress-copy > strong { font-size: 13px; }
+.progress-copy > p { margin: 6px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.progress-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.progress-highlights > div { display: grid; gap: 3px; padding: 9px; border-radius: 9px; background: var(--canvas); }
+.progress-highlights strong { font-size: 14px; }
+.progress-highlights span { color: var(--muted); font-size: 9px; }
+.weekly-activity { min-width: 0; }
+.weekly-activity-heading { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.weekly-activity-heading strong { font-size: 11px; }
+.weekly-activity-heading span { color: var(--muted); font-size: 10px; }
+.weekly-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.weekly-chart-day { display: grid; grid-template-rows: 15px 1fr 15px; gap: 5px; height: 118px; min-width: 0; text-align: center; }
+.weekly-chart-count { color: var(--muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+.weekly-chart-track { display: flex; height: 100%; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: 8px; background: var(--canvas); }
+.weekly-chart-bar { width: min(72%, 24px); height: var(--bar-height); border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #9b91ff, var(--primary)); box-shadow: 0 3px 12px rgb(98 85 216 / 22%); }
+.weekly-chart-label { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; }
+.recent-wins-panel { background: radial-gradient(circle at 100% 0, rgb(255 201 107 / 18%), transparent 130px), var(--paper); }
+.recent-wins-list { display: grid; gap: 13px; margin: 0; padding: 0; list-style: none; }
+.recent-wins-list li { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.recent-win-check { width: 28px; height: 28px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 9px; color: var(--green); background: var(--mint); font-weight: 800; }
+.recent-win-copy { display: grid; min-width: 0; gap: 3px; }
+.recent-win-copy strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.recent-win-copy small { color: var(--muted); font-size: 9px; }
+.progress-empty { display: grid; justify-items: center; gap: 5px; padding: 20px 10px; color: var(--muted); text-align: center; }
+.progress-empty > span { color: var(--primary); font-size: 22px; }
+.progress-empty strong { color: var(--ink); font-size: 12px; }
+.progress-empty p { margin: 0; font-size: 10px; }
+.rewards-preview { margin-top: 16px; }
+.reward-preview-points { color: var(--primary); font-size: 24px; font-weight: 800; }
+.reward-preview-points span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.rewards-preview > p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.reward-summary { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(190px, .6fr); gap: 14px; margin-bottom: 18px; }
+.reward-balance, .reward-count { display: flex; flex-direction: column; justify-content: space-between; min-height: 160px; }
+.reward-balance { background: var(--primary-soft); }
+.reward-balance-main { display: grid; gap: 4px; }
+.reward-balance-main .eyebrow, .reward-count .eyebrow { margin-bottom: 0; }
+.reward-balance-main strong { color: var(--primary); font-size: 36px; line-height: 1.1; }
+.reward-balance-main small, .reward-count small { color: var(--muted); font-size: 11px; }
+.reward-progress { margin-top: 18px; }
+.reward-progress .progress-track { margin-top: 5px; background: var(--paper); }
+.reward-progress > small { display: block; margin-top: 8px; color: var(--muted); font-size: 10px; }
+.reward-count strong { margin: 10px 0; font-size: 34px; }
+.reward-section + .reward-section { margin-top: 18px; }
+.reward-badges, .reward-catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 11px; }
+.reward-badge { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--canvas); }
+.reward-badge.earned { border-color: var(--green); background: var(--mint); }
+.reward-badge.locked { opacity: .7; }
+.reward-badge-icon, .reward-card-icon { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 10px; color: var(--primary); background: var(--paper); font-size: 19px; }
+.reward-badge strong, .reward-card-copy strong { font-size: 12px; }
+.reward-badge p, .reward-card-copy p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.reward-badge .tag { grid-column: 2; justify-self: start; }
+.reward-card { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.reward-cost { color: var(--primary); font-size: 11px; font-weight: 800; }
+.reward-history { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.reward-history li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.reward-history li:last-child { padding-bottom: 0; border-bottom: 0; }
+.reward-history li span:last-child { color: var(--muted); text-align: right; }
+.panel { padding: 21px; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.panel-header h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.text-link { padding: 0; border: 0; color: var(--primary); background: none; font-size: 12px; font-weight: 700; }
+.welcome-card { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; padding: 22px 24px; border: 0; color: white; background: linear-gradient(110deg, #4c45d5, #716cf0); box-shadow: var(--shadow); }
+.welcome-card::after { position: absolute; width: 190px; height: 190px; right: 12%; top: -110px; border: 1px solid rgb(255 255 255 / 20%); border-radius: 50%; content: ""; }
+.welcome-card h2 { position: relative; z-index: 1; margin: 0 0 7px; font-size: 19px; font-weight: 800; }
+.welcome-card p { position: relative; z-index: 1; max-width: 480px; margin: 0; color: rgb(255 255 255 / 80%); font-size: 13px; line-height: 1.55; }
+.welcome-card .button { position: relative; z-index: 1; flex: 0 0 auto; color: var(--primary); background: white; }
+.task-list { display: grid; gap: 10px; }
+.task-row { display: flex; align-items: flex-start; gap: 12px; padding: 13px 12px; border: 1px solid #eff0f5; border-radius: 11px; }
+.task-check { width: 19px; height: 19px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--primary); cursor: pointer; }
+.task-main { min-width: 0; flex: 1; }
+.task-title { display: block; overflow-wrap: anywhere; font-size: 13px; font-weight: 700; }
+.task-title.completed { color: #9699a8; text-decoration: line-through; }
+.task-meta { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-top: 6px; color: var(--muted); font-size: 11px; }
+.task-schedule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 11px; }
+.task-schedule label { display: grid; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.task-schedule input { width: 100%; min-width: 0; min-height: 36px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 11px; }
+.tag { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 20px; color: #5955ac; background: var(--primary-soft); font-size: 10px; font-weight: 700; }
+.tag.high { color: #b34b48; background: #fff0ef; }
+.tag.medium { color: #a26d09; background: #fff4dc; }
+.tag.low { color: #287252; background: #e8f7ef; }
+.empty-state { padding: 30px 16px; color: var(--muted); text-align: center; font-size: 13px; line-height: 1.6; }
+.empty-icon { margin-bottom: 7px; font-size: 24px; }
+.focus-card { padding: 22px; border-radius: 14px; background: #f2f1ff; }
+.focus-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: white; font-size: 19px; }
+.focus-card h3 { margin: 15px 0 8px; font-size: 15px; font-weight: 700; }
+.focus-card p { margin: 0; color: #73748b; font-size: 12px; line-height: 1.65; }
+.progress-track { height: 7px; overflow: hidden; margin-top: 17px; border-radius: 8px; background: #dfdef4; }
+.progress-fill { height: 100%; border-radius: inherit; background: var(--primary); }
+.progress-0 { width: 0; } .progress-10 { width: 10%; } .progress-20 { width: 20%; } .progress-30 { width: 30%; }
+.progress-40 { width: 40%; } .progress-50 { width: 50%; } .progress-60 { width: 60%; } .progress-70 { width: 70%; }
+.progress-80 { width: 80%; } .progress-90 { width: 90%; } .progress-100 { width: 100%; }
+.progress-note { display: flex; justify-content: space-between; margin-top: 7px; color: var(--muted); font-size: 10px; }
+.task-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.task-archive-note { margin: -7px 0 16px; color: var(--muted); font-size: 11px; }
+.filter-button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: white; font-size: 12px; font-weight: 600; }
+.filter-button.active { border-color: #d7d4ff; color: var(--primary); background: var(--primary-soft); }
+.tasks-panel { padding: 18px; }
+.tasks-panel .task-row { padding: 15px; }
+.task-actions { display: flex; gap: 4px; }
+.icon-button { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 7px; color: #888ca0; background: transparent; }
+.icon-button:hover { color: var(--red); background: #fff1f2; }
+.coach-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr); gap: 20px; align-items: start; }
+.study-planner { margin-bottom: 20px; }
+.study-planner > p { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.study-plan-result { margin-top: 17px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--canvas); font-size: 12px; line-height: 1.6; }
+.study-plan-result ol { display: grid; gap: 7px; margin: 10px 0; padding-left: 20px; }
+.study-plan-result small { color: var(--muted); font-size: 10px; }
+.coach-card { overflow: hidden; padding: 0; }
+.coach-banner { padding: 25px; color: white; background: linear-gradient(115deg, #433bc4, #716aef); }
+.coach-banner h2 { margin: 0 0 7px; font-size: 20px; font-weight: 800; }
+.coach-banner p { margin: 0; color: rgb(255 255 255 / 78%); font-size: 12px; line-height: 1.6; }
+.coach-body { padding: 22px; }
+.coach-result { min-height: 100px; margin-top: 17px; padding: 16px; border-radius: 11px; background: #f7f7fc; color: #55596e; font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+.coach-result ul { margin: 8px 0 0; padding-left: 20px; }
+.privacy-note { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.announcement { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.announcement:last-child { padding-bottom: 0; border-bottom: 0; }
+.announcement strong { display: block; font-size: 12px; }
+.announcement p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.announcement-panel { margin-top: 16px; }
+.settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .7fr); gap: 20px; align-items: start; }
+.settings-section { padding: 22px; }
+.settings-section + .settings-section { margin-top: 18px; }
+.settings-section h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.settings-section > p { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.setting-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); }
+.setting-line strong { display: block; font-size: 12px; }
+.setting-line small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mobile-nav { display: none; }
+.toast { position: fixed; z-index: 10; right: 24px; bottom: 24px; max-width: min(380px, calc(100vw - 32px)); padding: 13px 17px; border-radius: 10px; color: white; background: #252841; box-shadow: var(--shadow); font-size: 13px; animation: appear .2s ease-out; }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* A little orbit — subtle depth and warmth across the workspace. */
+body {
+  background:
+    radial-gradient(circle at 92% 8%, rgb(255 201 107 / 10%), transparent 22rem),
+    radial-gradient(circle at 8% 92%, rgb(98 85 216 / 7%), transparent 20rem),
+    var(--canvas);
+}
+
+.auth-art {
+  background:
+    radial-gradient(circle at 82% 18%, rgb(255 255 255 / 15%) 0 2px, transparent 3px),
+    radial-gradient(circle at 68% 66%, rgb(255 201 107 / 16%) 0 3px, transparent 4px),
+    radial-gradient(circle at 75% 23%, #8177f4 0, transparent 26%),
+    linear-gradient(145deg, #302a82, #6258d9 58%, #9188f0);
+  background-size: 44px 44px, 58px 58px, auto, auto;
+}
+
+.auth-art::before {
+  border-style: dashed;
+  transform: rotate(-8deg);
+}
+
+.brand-mark {
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%), 0 8px 22px rgb(32 35 74 / 10%);
+}
+
+.auth-theme-button {
+  position: absolute;
+  z-index: 3;
+  right: 28px;
+  top: 28px;
+  border-color: rgb(255 255 255 / 18%);
+  color: white;
+  background: rgb(255 255 255 / 12%);
+  backdrop-filter: blur(8px);
+}
+
+.brand-mark::after {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  right: 5px;
+  top: 5px;
+  border: 2px solid var(--sun);
+  border-radius: 50%;
+  content: "";
+}
+
+.auth-card {
+  animation: card-in .55s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.button {
+  box-shadow: none;
+}
+
+.button.primary {
+  background: linear-gradient(135deg, #6255d8, #7568e5);
+  box-shadow: 0 7px 18px rgb(98 85 216 / 16%);
+}
+
+.button.primary:hover {
+  background: linear-gradient(135deg, #5548c7, #695bd9);
+  box-shadow: 0 10px 22px rgb(98 85 216 / 22%);
+}
+
+.sidebar {
+  background:
+    linear-gradient(180deg, rgb(98 85 216 / 2%), transparent 180px),
+    var(--paper);
+}
+
+.nav-item {
+  transition: color .16s, background .16s, transform .16s;
+}
+
+.nav-item:hover {
+  transform: translateX(2px);
+}
+
+.nav-item.active {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.topbar {
+  backdrop-filter: blur(14px);
+}
+
+.stat-card,
+.panel,
+.welcome-card {
+  transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  right: -20px;
+  top: -20px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  content: "";
+}
+
+.stat-card:nth-child(2)::before {
+  background: #fff1e7;
+}
+
+.stat-card:nth-child(3)::before {
+  background: #daf4e9;
+}
+
+.stat-card:hover,
+.panel:hover {
+  border-color: #dedff0;
+  box-shadow: 0 12px 32px rgb(34 38 74 / 7%);
+  transform: translateY(-2px);
+}
+
+.welcome-card {
+  background:
+    radial-gradient(circle at 82% 20%, rgb(255 255 255 / 13%) 0 2px, transparent 3px),
+    linear-gradient(110deg, #4f46c8, #7770eb);
+  background-size: 30px 30px, auto;
+}
+
+.welcome-card::before {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  right: 24%;
+  bottom: -58px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+  content: "";
+}
+
+.welcome-card .button {
+  box-shadow: 0 8px 20px rgb(37 32 111 / 16%);
+}
+
+.task-row {
+  transition: border-color .16s, background .16s, transform .16s;
+}
+
+.task-row:hover {
+  border-color: #dddff1;
+  background: #fcfcff;
+  transform: translateX(2px);
+}
+
+.task-check {
+  appearance: none;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-content: center;
+  border: 1.5px solid #cfd1df;
+  border-radius: 6px;
+  background: white;
+}
+
+.task-check::before {
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid white;
+  border-bottom: 2px solid white;
+  content: "";
+  transform: rotate(-45deg) scale(0);
+  transition: transform .12s;
+}
+
+.task-check:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.task-check:checked::before {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+.tag {
+  border: 1px solid rgb(89 85 172 / 7%);
+}
+
+.focus-card {
+  background:
+    radial-gradient(circle at 100% 0, rgb(255 201 107 / 35%), transparent 85px),
+    #f2f1ff;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, var(--primary), #8e84ef);
+  box-shadow: 0 0 12px rgb(98 85 216 / 28%);
+}
+
+.coach-banner {
+  background:
+    radial-gradient(circle at 88% 10%, rgb(255 201 107 / 30%), transparent 90px),
+    linear-gradient(115deg, #433bc4, #716aef);
+}
+
+.coach-result {
+  border: 1px solid #ececf6;
+  background:
+    linear-gradient(135deg, rgb(98 85 216 / 3%), transparent),
+    #f8f8fc;
+}
+
+.connection-pill {
+  box-shadow: inset 0 0 0 1px rgb(20 131 94 / 5%);
+}
+
+.toast {
+  border: 1px solid rgb(255 255 255 / 8%);
+  background: linear-gradient(135deg, #252841, #343753);
+}
+
+.theme-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 17px;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.theme-option {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--paper);
+  text-align: left;
+}
+
+.theme-option.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.theme-option strong {
+  font-size: 11px;
+}
+
+.theme-swatch {
+  width: 100%;
+  height: 46px;
+  border: 1px solid rgb(127 131 154 / 18%);
+  border-radius: 7px;
+}
+
+.theme-swatch.light {
+  background: linear-gradient(135deg, #ffffff 0 58%, #eeedff 58%);
+}
+
+.theme-swatch.dark {
+  background: linear-gradient(135deg, #171a26 0 58%, #292d40 58%);
+}
+
+.theme-swatch.system {
+  background: linear-gradient(135deg, #ffffff 0 50%, #171a26 50%);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf0fa;
+  --muted: #a6abc0;
+  --line: #303446;
+  --paper: #1b1e2b;
+  --canvas: #141722;
+  --primary: #9187ef;
+  --primary-soft: #302e52;
+  --mint: #1d3b32;
+  --green: #72d4ad;
+  --amber: #4a3b20;
+  --red: #ef8e99;
+  --shadow: 0 16px 42px rgb(0 0 0 / 24%);
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 92% 8%, rgb(255 201 107 / 5%), transparent 22rem),
+    radial-gradient(circle at 8% 92%, rgb(145 135 239 / 8%), transparent 20rem),
+    var(--canvas);
+}
+
+html[data-theme="dark"] .auth-page,
+html[data-theme="dark"] .auth-panel {
+  background: var(--canvas);
+}
+
+html[data-theme="dark"] .auth-card {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .field label,
+html[data-theme="dark"] .nav-item,
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .filter-button {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .nav-item:hover,
+html[data-theme="dark"] .task-row,
+html[data-theme="dark"] .task-row:hover,
+html[data-theme="dark"] .filter-button,
+html[data-theme="dark"] .task-check {
+  background: var(--paper);
+}
+
+html[data-theme="dark"] .topbar {
+  background: rgb(27 30 43 / 88%);
+}
+
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .mobile-nav {
+  background: rgb(27 30 43 / 96%);
+}
+
+html[data-theme="dark"] .task-row,
+html[data-theme="dark"] .tag,
+html[data-theme="dark"] .theme-option,
+html[data-theme="dark"] .task-check,
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .filter-button {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .task-row {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .task-title.completed {
+  color: #74798d;
+}
+
+html[data-theme="dark"] .focus-card {
+  background:
+    radial-gradient(circle at 100% 0, rgb(255 201 107 / 12%), transparent 85px),
+    #282840;
+}
+
+html[data-theme="dark"] .focus-card p,
+html[data-theme="dark"] .coach-result,
+html[data-theme="dark"] .notice {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .focus-icon,
+html[data-theme="dark"] .coach-result,
+html[data-theme="dark"] .notice {
+  background: #242738;
+}
+
+html[data-theme="dark"] .progress-track {
+  background: #37394d;
+}
+
+html[data-theme="dark"] .tag.high {
+  color: #f2aaa9;
+  background: #4a2a30;
+}
+
+html[data-theme="dark"] .tag.medium {
+  color: #f1c87d;
+  background: #4a3d25;
+}
+
+html[data-theme="dark"] .tag.low {
+  color: #98dabd;
+  background: #1f4035;
+}
+
+html[data-theme="dark"] .button.danger,
+html[data-theme="dark"] .icon-button:hover {
+  background: #44252a;
+}
+
+.coach-card {
+  min-width: 0;
+}
+
+.coach-body {
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 6px 9px;
+  border-radius: 20px;
+  color: var(--muted);
+  background: var(--canvas);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ai-status > span:first-child {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9b6700;
+}
+
+.ai-status-label { white-space: nowrap; }
+
+.ai-status.ready {
+  color: var(--green);
+  background: var(--mint);
+}
+
+.ai-status.ready > span:first-child {
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgb(20 131 94 / 10%);
+}
+
+.chat-thread {
+  height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 4px 4px 4px 0;
+  scroll-behavior: auto;
+}
+
+.chat-empty {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.chat-empty span {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  font-size: 20px;
+}
+
+.chat-empty strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.chat-empty p {
+  max-width: 360px;
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.chat-message {
+  max-width: 88%;
+  padding: 11px 13px;
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+  color: white;
+  background: linear-gradient(135deg, #6255d8, #7568e5);
+  border-bottom-right-radius: 4px;
+}
+
+.chat-message.assistant {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--canvas);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-message.assistant strong { color: var(--primary); }
+
+.chat-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.chat-form .field {
+  margin: 0;
+}
+
+.chat-form textarea {
+  min-height: 56px;
+  max-height: 120px;
+  resize: vertical;
+}
+
+.chat-form .error-message {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.chat-form .button {
+  min-height: 56px;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .coach-body {
+    min-height: 430px;
+  }
+
+  .chat-thread {
+    height: 300px;
+  }
+
+  .chat-form {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-form .button {
+    min-height: 46px;
+  }
+
+  .chat-message {
+    max-width: 94%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark {
+    animation: soft-float 4s ease-in-out infinite;
+  }
+
+  .welcome-card, .stat-card, .progress-panel, .recent-wins-panel {
+    animation: dashboard-rise .55s cubic-bezier(.2, .75, .25, 1) both;
+  }
+
+  .stat-card:nth-child(2) { animation-delay: 70ms; }
+  .stat-card:nth-child(3) { animation-delay: 140ms; }
+  .progress-ring-value { animation: progress-ring-fill .95s .12s cubic-bezier(.2, .75, .25, 1) both; }
+  .weekly-chart-bar { animation: chart-rise .65s var(--bar-delay) cubic-bezier(.2, .75, .25, 1) both; transform-origin: bottom; }
+  .recent-wins-list li { animation: dashboard-rise .42s ease-out both; }
+  .recent-wins-list li:nth-child(2) { animation-delay: 70ms; }
+  .recent-wins-list li:nth-child(3) { animation-delay: 140ms; }
+
+  @keyframes soft-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes dashboard-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes progress-ring-fill {
+    to { stroke-dashoffset: var(--ring-offset); }
+  }
+
+  @keyframes chart-rise {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+}
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 215px minmax(0, 1fr); }
+  .progress-dashboard { grid-template-columns: 1fr; }
+  .dashboard-grid, .coach-grid, .settings-grid { grid-template-columns: 1fr; }
+  .dashboard-grid > :last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .dashboard-grid > :last-child .panel-header { grid-column: 1 / -1; margin-bottom: -2px; }
+}
+@media (max-width: 650px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-art { min-height: 245px; padding: 24px 24px 18px; }
+  .auth-art .brand { margin-bottom: 20px; }
+  .art-copy { padding: 0 0 15px; }
+  .art-copy h1 { max-width: 360px; margin-bottom: 9px; font-size: 36px; letter-spacing: -1.5px; }
+  .art-copy p { font-size: 13px; }
+  .art-note { display: none; }
+  .auth-panel { padding: 30px 24px 45px; }
+  .auth-card h2 { font-size: 25px; }
+  .layout { display: block; padding-bottom: 68px; }
+  .sidebar { display: none; }
+  .topbar { height: 59px; padding: 0 17px; }
+  .topbar-title { max-width: 56vw; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-actions { gap: 7px; }
+  .connection-pill { padding: 6px 8px; font-size: 10px; }
+  .topbar-actions .button { min-height: 34px; padding: 0 10px; font-size: 11px; }
+  .content { padding: 28px 17px 38px; }
+  .page-heading { align-items: flex-start; }
+  .page-heading .button { min-height: 38px; padding: 0 11px; font-size: 11px; }
+  .page-heading p { font-size: 12px; }
+  .stat-grid { gap: 8px; }
+  .stat-card { min-height: 100px; padding: 13px 11px; }
+  .stat-value { margin-top: 11px; font-size: 23px; }
+  .stat-label { font-size: 10px; }
+  .stat-caption { font-size: 9px; }
+  .welcome-card { align-items: flex-start; padding: 18px; }
+  .welcome-card h2 { font-size: 16px; }
+  .welcome-card p { font-size: 11px; }
+  .welcome-card .button { min-height: 36px; padding: 0 10px; font-size: 10px; }
+  .dashboard-grid > :last-child { display: block; }
+  .dashboard-grid > :last-child .panel-header { margin-bottom: 16px; }
+  .panel { padding: 17px; }
+  .progress-panel-layout { grid-template-columns: 1fr; }
+  .progress-overview { align-items: flex-start; }
+  .progress-ring { width: 108px; }
+  .weekly-chart { gap: 5px; }
+  .weekly-chart-day { height: 104px; }
+  .panel-header h2 { font-size: 14px; }
+  .field-pair { grid-template-columns: 1fr; gap: 0; }
+  .task-schedule { grid-template-columns: 1fr; }
+  .reward-summary { grid-template-columns: 1fr; }
+  .mobile-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 4px max(7px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgb(255 255 255 / 96%); }
+  .mobile-nav .nav-item { display: grid; justify-items: center; gap: 3px; padding: 5px 2px; font-size: 9px; }
+  .mobile-nav .nav-icon { font-size: 17px; }
+}
+
+@media (max-width: 650px) {
+  .auth-art {
+    min-height: 220px;
+    background-size: 38px 38px, 52px 52px, auto, auto;
+  }
+
+  .auth-art::before {
+    width: 320px;
+    height: 320px;
+  }
+
+  .auth-art::after {
+    width: 220px;
+    height: 220px;
+  }
+
+  .page-heading {
+    margin-bottom: 20px;
+  }
+
+  .welcome-card {
+    border-radius: 14px;
+  }
+
+  .stat-card,
+  .panel {
+    border-radius: 13px;
+  }
+
+  .stat-card:hover,
+  .panel:hover,
+  .task-row:hover {
+    transform: none;
+  }
+
+  .mobile-nav {
+    box-shadow: 0 -8px 28px rgb(34 38 74 / 6%);
+    backdrop-filter: blur(16px);
+  }
+
+  .mobile-nav .nav-item.active {
+    box-shadow: none;
+  }
+
+  .toast {
+    right: 16px;
+    bottom: 82px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+</style>
+    <title>Orbit — Student planner</title>
+  </head>
+  <body>
+    <div id="app" aria-live="polite">
+      <main class="startup-message"><h1>Loading Orbit…</h1></main>
+    </div>
+    <script>
+      window.addEventListener("error", function (e) {
+        var app = document.getElementById("app");
+        if (app && /Loading Orbit/.test(app.textContent)) {
+          app.innerHTML = '<main class="startup-message"><h1>Orbit could not start</h1><p>' + String(e.message).replace(/</g, "&lt;") + '</p><p>Press Ctrl+Shift+R to reload.</p></main>';
+        }
+      });
+    </script>
+    <script>
+"use strict";
+
+(function exposeLocalAuth(root) {
+  const ACCOUNTS_KEY = "orbit.localAccounts";
+  const PASSWORD_ITERATIONS = 100_000;
+
+  function createLocalAuth({ storage, cryptoProvider, TextEncoderClass } = {}) {
+    storage = storage || root.localStorage;
+    cryptoProvider = cryptoProvider || root.crypto;
+    TextEncoderClass = TextEncoderClass || root.TextEncoder;
+
+    function secureRandomHex(byteCount) {
+      if (!cryptoProvider?.getRandomValues) {
+        throw new Error("Secure password storage is unavailable in this browser.");
+      }
+      const bytes = cryptoProvider.getRandomValues(new Uint8Array(byteCount));
+      return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function readAccounts() {
+      const saved = storage.getItem(ACCOUNTS_KEY);
+      if (!saved) return [];
+      let accounts;
+      try {
+        accounts = JSON.parse(saved);
+      } catch {
+        throw new Error("Device accounts could not be read.");
+      }
+      if (!Array.isArray(accounts)) throw new Error("Device accounts could not be read.");
+      return accounts;
+    }
+
+    async function passwordHash(password, salt) {
+      if (!cryptoProvider?.subtle || !TextEncoderClass) {
+        throw new Error("Secure password storage is unavailable in this browser.");
+      }
+      const encoder = new TextEncoderClass();
+      const key = await cryptoProvider.subtle.importKey(
+        "raw",
+        encoder.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+      const bits = await cryptoProvider.subtle.deriveBits({
+        name: "PBKDF2",
+        salt: encoder.encode(salt),
+        iterations: PASSWORD_ITERATIONS,
+        hash: "SHA-256",
+      }, key, 256);
+      return Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function sameHash(left, right) {
+      if (left.length !== right.length) return false;
+      let difference = 0;
+      for (let index = 0; index < left.length; index += 1) {
+        difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+      }
+      return difference === 0;
+    }
+
+    async function register(details) {
+      const name = String(details?.name || "").trim();
+      const email = String(details?.email || "").trim().toLowerCase();
+      const password = details?.password || "";
+      if (!name || name.length > 70) throw new Error("Enter a name between 1 and 70 characters.");
+      if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        throw new Error("Enter a valid email address.");
+      }
+      if (typeof password !== "string" || password.length < 10 || password.length > 256) {
+        throw new Error("Password must be between 10 and 256 characters.");
+      }
+
+      const accounts = readAccounts();
+      if (accounts.some((account) => account?.user?.email === email)) {
+        throw new Error("An account with that email already exists on this device.");
+      }
+
+      const salt = secureRandomHex(16);
+      const id = typeof cryptoProvider?.randomUUID === "function"
+        ? cryptoProvider.randomUUID()
+        : secureRandomHex(16);
+      const user = { id: `local-${id}`, email, name, role: "student" };
+      const record = { user, salt, passwordHash: await passwordHash(password, salt) };
+      try {
+        storage.setItem(ACCOUNTS_KEY, JSON.stringify([...accounts, record]));
+      } catch (error) {
+        throw new Error(`Could not save this account on your device: ${error.message}`);
+      }
+      return { user, token: `local-${user.id}`, localOnly: true };
+    }
+
+    async function login(details) {
+      const email = String(details?.email || "").trim().toLowerCase();
+      const password = details?.password || "";
+      if (typeof password !== "string" || !email || password.length > 256) {
+        throw new Error("Enter your email and password.");
+      }
+      const account = readAccounts().find((item) => item?.user?.email === email);
+      if (!account || typeof account.salt !== "string" || typeof account.passwordHash !== "string"
+        || !account.user || typeof account.user.id !== "string"
+        || !sameHash(await passwordHash(password, account.salt), account.passwordHash)) {
+        throw new Error("Email or password is incorrect.");
+      }
+      return { user: account.user, token: `local-${account.user.id}`, localOnly: true };
+    }
+
+    return { register, login };
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { createLocalAuth };
+  }
+  if (root.document) root.OrbitLocalAuth = createLocalAuth();
+})(globalThis);
+
+</script>
+    <script>
+/* Orbit - single-file bundle (no server, no ES modules). */
+(function(){"use strict";
+const TASK_REWARD_POINTS = Object.freeze({ high: 50, medium: 25, low: 10 });
+function getTaskRewardPoints(priority) {
+  return Object.prototype.hasOwnProperty.call(TASK_REWARD_POINTS, priority)
+    ? TASK_REWARD_POINTS[priority]
+    : TASK_REWARD_POINTS.medium;
+}
+function taskRewardSummary() {
+  return `Low: ${getTaskRewardPoints("low")} points · Medium: ${getTaskRewardPoints("medium")} points · High: ${getTaskRewardPoints("high")} points`;
+}
+const REDEEMABLE_REWARDS = [
+  { id: "reset-break", title: "10-minute reset", description: "Step away from your screen, stretch, and come back refreshed.", points: 50 },
+  { id: "recharge-break", title: "20-minute recharge", description: "Take a guilt-free break after a focused study session.", points: 100 },
+  { id: "choose-reward", title: "Pick your own reward", description: "Choose a small treat or activity that feels motivating to you.", points: 150 },
+];
+const REWARD_BADGES = [
+  { id: "first-launch", title: "First launch", description: "Complete your first task.", tasks: 1 },
+  { id: "building-momentum", title: "Building momentum", description: "Complete 5 tasks.", tasks: 5 },
+  { id: "orbit-regular", title: "Orbit regular", description: "Complete 10 tasks.", tasks: 10 },
+  { id: "focus-legend", title: "Focus legend", description: "Complete 25 tasks.", tasks: 25 },
+];
+const __m_store = (() => {
+const TASKS_PREFIX = "orbit.tasks.";
+const QUEUE_PREFIX = "orbit.queue.";
+const USER_KEY = "orbit.user";
+const TOKEN_KEY = "orbit.token";
+const LOCAL_ONLY_KEY = "orbit.localOnly";
+const LOCAL_USER_KEY = "orbit.localUser";
+
+function changeId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return `change-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function readJson(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch (error) {
+    console.error(`Could not read cached data for "${key}":`, error);
+    return fallback;
+  }
+}
+
+function emptyRewardState() {
+  return { balance: 0, totalEarned: 0, completedTaskIds: [], redemptions: [] };
+}
+
+class RewardStore {
+  constructor(userId) {
+    this.key = `orbit.rewards.${userId}`;
+  }
+
+  getState() {
+    const saved = readJson(this.key, null);
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return emptyRewardState();
+    return {
+      balance: Number.isSafeInteger(saved.balance) && saved.balance >= 0 ? saved.balance : 0,
+      totalEarned: Number.isSafeInteger(saved.totalEarned) && saved.totalEarned >= 0 ? saved.totalEarned : 0,
+      completedTaskIds: Array.isArray(saved.completedTaskIds)
+        ? [...new Set(saved.completedTaskIds.filter((id) => typeof id === "string"))]
+        : [],
+      redemptions: Array.isArray(saved.redemptions)
+        ? saved.redemptions.filter((item) => item && typeof item.rewardId === "string"
+          && Number.isSafeInteger(item.points) && item.points > 0
+          && typeof item.redeemedAt === "string")
+        : [],
+    };
+  }
+
+  awardTask(taskId, priority) {
+    if (typeof taskId !== "string" || !taskId) throw new Error("Task identifier is invalid.");
+    const current = this.getState();
+    if (current.completedTaskIds.includes(taskId)) return { state: current, awarded: false };
+
+    const points = getTaskRewardPoints(priority);
+    const updated = {
+      ...current,
+      balance: current.balance + points,
+      totalEarned: current.totalEarned + points,
+      completedTaskIds: [...current.completedTaskIds, taskId],
+    };
+    localStorage.setItem(this.key, JSON.stringify(updated));
+    return { state: updated, awarded: true };
+  }
+
+  redeem(reward) {
+    if (!reward || typeof reward.id !== "string" || !Number.isSafeInteger(reward.points) || reward.points <= 0) {
+      throw new Error("That reward is invalid.");
+    }
+    const current = this.getState();
+    if (current.balance < reward.points) throw new Error("You don’t have enough Orbit points for that reward yet.");
+
+    const updated = {
+      ...current,
+      balance: current.balance - reward.points,
+      redemptions: [...current.redemptions, {
+        rewardId: reward.id,
+        points: reward.points,
+        redeemedAt: new Date().toISOString(),
+      }],
+    };
+    localStorage.setItem(this.key, JSON.stringify(updated));
+    return updated;
+  }
+}
+
+const sessionStore = {
+  getUser: () => readJson(USER_KEY, null),
+  getToken: () => localStorage.getItem(TOKEN_KEY),
+  isLocalOnly: () => localStorage.getItem(LOCAL_ONLY_KEY) === "1",
+  getLocalUser: () => readJson(LOCAL_USER_KEY, null),
+  saveLocalUser(user) {
+    localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(user));
+  },
+  saveSession({ user, token, localOnly = false }) {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(LOCAL_ONLY_KEY, localOnly ? "1" : "0");
+  },
+  clearSession() {
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(LOCAL_ONLY_KEY);
+  },
+};
+
+class TaskStore {
+  constructor(userId, syncEnabled = true) {
+    this.tasksKey = `${TASKS_PREFIX}${userId}`;
+    this.queueKey = `${QUEUE_PREFIX}${userId}`;
+    this.syncEnabled = syncEnabled;
+  }
+
+  getTasks() {
+    return readJson(this.tasksKey, []);
+  }
+
+  getQueue() {
+    return readJson(this.queueKey, []);
+  }
+
+  saveTasks(tasks) {
+    localStorage.setItem(this.tasksKey, JSON.stringify(tasks));
+  }
+
+  upsert(task) {
+    const tasks = this.getTasks();
+    const index = tasks.findIndex((item) => item.id === task.id);
+    if (index < 0) tasks.unshift(task);
+    else tasks[index] = task;
+    this.saveTasks(tasks);
+
+    if (this.syncEnabled) {
+      const queue = this.getQueue().filter((item) => item.taskId !== task.id);
+      queue.push({ changeId: changeId(), type: "save", taskId: task.id, task });
+      localStorage.setItem(this.queueKey, JSON.stringify(queue));
+    }
+  }
+
+  remove(id) {
+    this.saveTasks(this.getTasks().filter((task) => task.id !== id));
+    if (this.syncEnabled) {
+      const queue = this.getQueue().filter((item) => item.taskId !== id);
+      queue.push({ changeId: changeId(), type: "delete", taskId: id });
+      localStorage.setItem(this.queueKey, JSON.stringify(queue));
+    }
+  }
+
+  clearChange(changeId) {
+    const queue = this.getQueue().filter((item) => item.changeId !== changeId);
+    localStorage.setItem(this.queueKey, JSON.stringify(queue));
+  }
+
+  mergeRemote(remoteTasks) {
+    const pendingIds = new Set(this.getQueue().map((item) => item.taskId));
+    const localPending = this.getTasks().filter((task) => pendingIds.has(task.id));
+    const merged = [...remoteTasks];
+    for (const task of localPending) {
+      const index = merged.findIndex((remote) => remote.id === task.id);
+      if (index < 0) merged.push(task);
+      else merged[index] = task;
+    }
+    this.saveTasks(merged);
+    return merged;
+  }
+}
+
+function newId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return `task-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+return {sessionStore, TaskStore, RewardStore, newId};
+})();
+const __m_api = (() => {
+async function call(method, path, token, body) {
+  let response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error("The server could not be reached.");
+  }
+  let data = null;
+  try { data = await response.json(); } catch { /* no JSON body */ }
+  if (!response.ok) throw new Error(data?.error || `Request failed (${response.status}).`);
+  return data;
+}
+
+function validDate(value) {
+  const match = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(value);
+  if (!match) return false;
+  const [year, month, day] = match[1].split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const validCalendarDate = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  if (!validCalendarDate) return false;
+  if (match[2] === undefined) return true;
+  return Number(match[2]) <= 23 && Number(match[3]) <= 59;
+}
+
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function formatTaskDateTime(value) {
+  if (typeof value !== "string" || !value) return "";
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const date = new Date(isDateOnly ? `${value}T12:00:00` : value);
+  if (Number.isNaN(date.getTime())) return "Invalid date";
+  const options = isDateOnly
+    ? { month: "short", day: "numeric" }
+    : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+  return new Intl.DateTimeFormat(undefined, options).format(date);
+}
+
+function isTaskOverdue(value) {
+  if (typeof value !== "string" || !value) return false;
+  return value.includes("T")
+    ? new Date(value).getTime() < Date.now()
+    : value < localDateKey();
+}
+
+function taskDateTimeInput(value) {
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value || "") ? value : "";
+}
+
+function localStudyPlan(tasks, minutes, focus) {
+  const unfinished = tasks.filter((task) => !task.completed).slice().sort((a, b) => {
+    const dueOrder = (a.dueDate || "9999-12-31").localeCompare(b.dueDate || "9999-12-31");
+    const priorityOrder = { high: 0, medium: 1, low: 2 };
+    return dueOrder || (priorityOrder[a.priority] ?? 1) - (priorityOrder[b.priority] ?? 1);
+  });
+  const steps = [];
+  let remaining = minutes;
+  for (let index = 0; index < unfinished.length; index += 1) {
+    if (remaining <= 0) break;
+    const task = unfinished[index];
+    const dueText = task.dueDate ? ` (finish by ${formatTaskDateTime(task.dueDate)})` : "";
+    const block = Math.min(25, remaining);
+    steps.push(`Spend ${block} minutes on ${task.title || "your next task"}${dueText}.`);
+    remaining -= block;
+    if (remaining >= 5 && index < unfinished.length - 1) {
+      steps.push("Take a 5-minute screen break and reset your focus.");
+      remaining -= 5;
+    }
+  }
+  if (!steps.length) {
+    steps.push(tasks.length
+      ? "All your tasks are complete. Use the rest of this time to review or take a break."
+      : "Add an assignment or goal first, then ask for a focused study plan.");
+  }
+  if (focus) steps.unshift(`Keep this goal in mind: ${focus}.`);
+  return {
+    summary: unfinished.length
+      ? "Here’s a manageable plan based on your deadlines and the time you chose."
+      : tasks.length
+        ? "Your tasks are complete. Use this time to review or take a well-earned break."
+        : "Your list is clear. You can use this time to review or take a well-earned break.",
+    steps,
+    minutes,
+    provider: "local",
+  };
+}
+
+async function register(details) {
+  const db = loadDb();
+  const body = details || {};
+  const email = String(body.email || "").trim().toLowerCase();
+  const name = String(body.name || "").trim();
+  const password = body.password || "";
+  const role = body.role || "student";
+  if (typeof password !== "string") throw httpError("Password must be text.");
+  if (!name || name.length > 70) throw httpError("Enter a name between 1 and 70 characters.");
+  if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw httpError("Enter a valid email address.");
+  if (password.length < 10 || password.length > 256) throw httpError("Password must be between 10 and 256 characters.");
+  if (!["student", "mentor"].includes(role)) throw httpError("Choose a valid account role.");
+  // No mentor invitation code is configured on a device-only app (same as a server with none set).
+  if (role === "mentor") throw httpError("A valid mentor invitation code is required.");
+  if (db.users.some((user) => user.email === email)) throw httpError("An account with that email already exists.");
+
+  const salt = randomHex(16);
+  const user = {
+    id: uuid(), email, name, role,
+    passwordHash: await passwordDigest(password, salt),
+    passwordSalt: salt,
+    createdAt: new Date().toISOString(),
+  };
+  db.users.push(user);
+  saveDb(db);
+  return { user: publicUser(user), token: encodeToken(user, db.secret) };
+}
+
+async function login(details) {
+  const db = loadDb();
+  const body = details || {};
+  const email = String(body.email || "").trim().toLowerCase();
+  const password = body.password || "";
+  if (typeof password !== "string" || !email || password.length > 256) throw httpError("Enter your email and password.");
+  const user = db.users.find((item) => item.email === email);
+  if (!user || (await passwordDigest(password, user.passwordSalt)) !== user.passwordHash) {
+    throw httpError("Email or password is incorrect.");
+  }
+  return { user: publicUser(user), token: encodeToken(user, db.secret) };
+}
+
+function saveTask(token, body) {
+  const db = loadDb();
+  const user = requireUser(db, token);
+  body = body || {};
+  const id = String(body.id || "");
+  const title = String(body.title || "").trim();
+  const course = String(body.course || "").trim();
+  const dueDate = String(body.dueDate || "");
+  const reminderAt = String(body.reminderAt || "");
+  const priority = body.priority || "medium";
+  const completed = body.completed ?? false;
+  const completedAt = String(body.completedAt || "");
+  const archivedFromAll = body.archivedFromAll ?? false;
+  if (typeof completed !== "boolean") throw httpError("Task completion status is invalid.");
+  if (typeof archivedFromAll !== "boolean") throw httpError("Task archive status is invalid.");
+  if (completedAt && !Number.isFinite(Date.parse(completedAt))) throw httpError("Task completion time is invalid.");
+  if (!id || id.length > 80) throw httpError("Task identifier is invalid.");
+  if (title.length < 2 || title.length > 140) throw httpError("Task name must be between 2 and 140 characters.");
+  if (course.length > 70) throw httpError("Course name must be 70 characters or fewer.");
+  if (!TASK_PRIORITIES.has(priority)) throw httpError("Choose a valid task priority.");
+  if (dueDate && !validDate(dueDate)) throw httpError("Enter a valid due date.");
+  if (reminderAt && (!validDate(reminderAt) || !reminderAt.includes("T"))) {
+    throw httpError("Enter a valid reminder date and time.");
+  }
+
+  const existing = db.tasks.find((task) => task.id === id);
+  if (existing && existing.userId !== user.id) throw httpError("That task identifier is already in use.");
+  const now = new Date().toISOString();
+  const task = {
+    id, userId: user.id, title, course, dueDate, reminderAt, priority, completed, completedAt, archivedFromAll,
+    createdAt: existing ? existing.createdAt : String(body.createdAt || now).slice(0, 40),
+    updatedAt: String(body.updatedAt || now).slice(0, 40),
+  };
+  if (existing) Object.assign(existing, task);
+  else db.tasks.push(task);
+  saveDb(db);
+  return taskFromRecord(task);
+}
+
+function listTasks(token) {
+  const db = loadDb();
+  const user = requireUser(db, token);
+  return db.tasks.filter((task) => task.userId === user.id).slice().sort((a, b) => {
+    const dueA = a.dueDate || "9999-12-31";
+    const dueB = b.dueDate || "9999-12-31";
+    return dueA.localeCompare(dueB) || b.createdAt.localeCompare(a.createdAt);
+  }).map(taskFromRecord);
+}
+
+function deleteTask(token, id) {
+  const db = loadDb();
+  const user = requireUser(db, token);
+  const index = db.tasks.findIndex((task) => task.id === id && task.userId === user.id);
+  if (index >= 0) {
+    db.tasks.splice(index, 1);
+    saveDb(db);
+  }
+  return { deleted: id };
+}
+
+function studyPlan(token, body) {
+  const db = loadDb();
+  const user = requireUser(db, token);
+  const preferences = body || {};
+  if (Array.isArray(preferences) || typeof preferences !== "object") throw httpError("Study preferences are invalid.");
+  const minutes = preferences.minutes ?? 25;
+  const focus = String(preferences.focus || "").trim().slice(0, 100);
+  if (!Number.isInteger(minutes) || minutes < 10 || minutes > 240) throw httpError("Choose between 10 and 240 minutes.");
+  const tasks = Array.isArray(preferences.tasks)
+    ? preferences.tasks.filter((task) => task && typeof task.title === "string")
+    : db.tasks.filter((task) => task.userId === user.id);
+  return localStudyPlan(tasks, minutes, focus);
+}
+
+
+
+const api = {
+  register: (details) => call("POST", "/register", null, details),
+  login: (details) => call("POST", "/login", null, details),
+  me: (token) => call("GET", "/me", token),
+  listTasks: (token) => call("GET", "/tasks", token),
+  saveTask: (token, task) => call("POST", "/tasks", token, task),
+  deleteTask: (token, id) => call("DELETE", `/tasks/${encodeURIComponent(id)}`, token),
+  announcements: (token) => call("GET", "/announcements", token),
+  postAnnouncement: (token, details) => call("POST", "/announcements", token, details),
+  students: (token) => call("GET", "/students", token),
+  studyPlan: (token, preferences) => call("POST", "/study-plan", token, preferences),
+};
+return {api, validDate, localDateKey, formatTaskDateTime, isTaskOverdue, taskDateTimeInput, localStudyPlan};
+})();
+const __m_ui = (() => {
+const {localDateKey, formatTaskDateTime, isTaskOverdue, taskDateTimeInput} = __m_api;
+function escapeHtml(value = "") {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+function formatCoachMessage(value = "") {
+  return escapeHtml(value)
+    .replace(/\r\n?/g, "\n")
+    .replace(/```[^\n]*\n?/g, "")
+    .replace(/^#{1,3}\s+(.+)$/gm, "<strong>$1</strong>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/^\s*[-*]\s+/gm, "• ")
+    .trim()
+    .replace(/\n{2,}/g, "<br><br>")
+    .replace(/\n/g, "<br>");
+}
+
+const icons = { dashboard: "⌂", tasks: "☷", coach: "✦", rewards: "★", mentor: "☺", planner: "◷", settings: "⚙" };
+
+function brand() {
+  return '<div class="brand"><span class="brand-mark">◉</span><span>orbit</span></div>';
+}
+
+function authFields(signUp, localAuth) {
+  return `<form id="auth-form" novalidate>
+    ${signUp ? `<div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="70" required placeholder="e.g. Alex Morgan"></div>` : ""}
+    <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@school.edu"></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="${signUp ? "new-password" : "current-password"}" minlength="${signUp ? "10" : "1"}" required placeholder="${signUp ? "At least 10 characters" : "Your password"}"></div>
+    ${signUp && !localAuth ? `<div class="field"><label for="role">I’m joining as</label><select id="role" name="role"><option value="student">Student</option><option value="mentor">Mentor</option></select></div>
+    <div class="field" id="invite-field" hidden><label for="inviteCode">Mentor invitation code (optional)</label><input id="inviteCode" name="inviteCode" autocomplete="off" placeholder="Only if your administrator gave you one"></div>` : ""}
+    <p class="error-message" id="auth-error" role="alert"></p>
+    <button class="button primary full" type="submit">${signUp ? "Create your account" : "Sign in to Orbit"} <span aria-hidden="true">→</span></button>
+  </form>`;
+}
+
+function renderAuth({ signUp = false, resolvedTheme = "light", localAuth = false } = {}) {
+  return `<div class="auth-page">
+    <section class="auth-art">
+      ${brand()}
+      <button class="icon-button auth-theme-button" type="button" data-action="toggle-theme" title="Toggle color theme" aria-label="Toggle color theme">${resolvedTheme === "dark" ? "☀" : "☾"}</button>
+      <div class="art-copy"><h1>Your semester, in orbit.</h1><p>A calmer way to plan assignments, stay on top of deadlines, and make progress one study session at a time.</p></div>
+      <div class="art-note">A little structure goes a long way.</div>
+    </section>
+    <section class="auth-panel"><div class="auth-card">
+      <p class="eyebrow">${localAuth ? "DEVICE ACCOUNT" : signUp ? "GET STARTED" : "WELCOME BACK"}</p>
+      <h2>${signUp ? "Create your account" : "Good to see you"}</h2>
+      <p class="auth-intro">${localAuth
+        ? signUp ? "Create an account stored only in this browser." : "Sign in to your account stored on this device."
+        : signUp ? "Set up your space and make your next study session count." : "Sign in to pick up right where you left off."}</p>
+      ${authFields(signUp, localAuth)}
+      <div class="auth-switch">${signUp ? "Already have an account?" : "New to Orbit?"} <button type="button" class="link-button" data-action="toggle-auth">${signUp ? "Sign in" : "Create an account"}</button></div>
+      ${localAuth
+        ? location.protocol === "file:" ? "" : `<button class="button secondary full" type="button" data-action="toggle-auth-mode">Use a server account instead</button>`
+        : `<button class="button secondary full" type="button" data-action="toggle-auth-mode">Use a device-only account</button>`}
+      <button class="button secondary full" type="button" data-action="continue-local">Use Orbit on this device</button>
+      <div class="notice">${localAuth
+        ? "Device accounts are stored only in this browser and never sync. Passwords are hashed, but this is not server-grade security; anyone with access to this browser profile may access the data."
+        : "Device-only mode needs no account, server, or internet. Its data stays in this browser and does not sync. Account sign-in and mentor features require the Orbit server."}</div>
+    </div></section>
+  </div>`;
+}
+
+function taskRow(task, { showActions = false } = {}) {
+  const due = task.dueDate ? formatTaskDateTime(task.dueDate) : "No due date";
+  const dueLabel = typeof task.dueDate === "string" && task.dueDate.includes("T") ? "Finish by " : "Due ";
+  const overdue = isTaskOverdue(task.dueDate) && !task.completed;
+  const priority = ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium";
+  return `<article class="task-row">
+    <input class="task-check" type="checkbox" aria-label="Mark ${escapeHtml(task.title)} complete" data-action="toggle-task" data-id="${escapeHtml(task.id)}" ${task.completed ? "checked" : ""}>
+    <div class="task-main"><span class="task-title ${task.completed ? "completed" : ""}">${escapeHtml(task.title)}</span>
+      <div class="task-meta"><span>${escapeHtml(task.course || "Personal")}</span><span class="tag ${priority}">${priority} priority</span><span>${overdue ? "Overdue · " : dueLabel}${escapeHtml(due)}</span>${task.reminderAt ? `<span>Reminder ${escapeHtml(formatTaskDateTime(task.reminderAt))}</span>` : ""}</div>
+      ${showActions ? `<div class="task-schedule">
+        <label>Finish by<input type="datetime-local" value="${escapeHtml(taskDateTimeInput(task.dueDate))}" data-task-field="dueDate" data-id="${escapeHtml(task.id)}"></label>
+        <label>Reminder<input type="datetime-local" value="${escapeHtml(taskDateTimeInput(task.reminderAt))}" data-task-field="reminderAt" data-id="${escapeHtml(task.id)}"></label>
+      </div>` : ""}
+    </div>
+    ${showActions ? `<button class="icon-button" type="button" title="Delete task" aria-label="Delete task" data-action="delete-task" data-id="${escapeHtml(task.id)}">×</button>` : ""}
+  </article>`;
+}
+
+function emptyTasks(message = "Nothing on your list yet. Add a task to get started.") {
+  return `<div class="empty-state"><div class="empty-icon">✦</div>${escapeHtml(message)}</div>`;
+}
+
+function navItems(active, role) {
+  return ["dashboard", "tasks", "planner", "coach", "rewards", ...(role === "mentor" ? ["mentor"] : []), "settings"].map((item) => `
+    <button class="nav-item ${active === item ? "active" : ""}" type="button" data-action="navigate" data-page="${item}">
+      <span class="nav-icon" aria-hidden="true">${icons[item]}</span><span>${item === "coach" ? "Study coach" : item === "planner" ? "Study planner" : item === "mentor" ? "My students" : item[0].toUpperCase() + item.slice(1)}</span>
+    </button>`).join("");
+}
+
+function shell(state, content) {
+  const user = state.user;
+  const name = escapeHtml(user.name || user.email);
+  const initial = escapeHtml((user.name || user.email || "S").slice(0, 1).toUpperCase());
+  const role = escapeHtml(user.role || "student");
+  return `<div class="layout">
+    <aside class="sidebar">${brand()}<p class="nav-label">Workspace</p><nav class="nav-list" aria-label="Main navigation">${navItems(state.page, user.role)}</nav>
+      <div class="side-spacer"></div><div class="profile-mini"><div class="avatar">${initial}</div><div class="profile-info"><strong>${name}</strong><small>${role}</small></div></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div class="topbar-title">${state.page === "coach" ? "Your study companion" : `Good ${greeting()}, ${escapeHtml((user.name || "student").split(" ")[0])}`}</div>
+        <div class="topbar-actions"><button class="icon-button theme-button" type="button" data-action="toggle-theme" title="Toggle dark mode" aria-label="Toggle dark mode">${state.resolvedTheme === "dark" ? "☀" : "☾"}</button><span class="connection-pill ${state.localOnly || !state.online ? "offline" : ""}"><span class="connection-dot"></span>${state.localOnly ? "Device only" : state.online ? "Synced" : "Offline mode"}</span><button class="button secondary" type="button" data-action="logout">Sign out</button></div>
+      </header>
+      <div class="content">${content}</div>
+      <nav class="mobile-nav" aria-label="Mobile navigation">${navItems(state.page, user.role)}</nav>
+    </main>
+  </div>`;
+}
+
+function greeting() {
+  const hour = new Date().getHours();
+  return hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+}
+
+function heading(eyebrow, title, description, button = "") {
+  return `<div class="page-heading"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p>${description}</p></div>${button}</div>`;
+}
+
+function taskForm() {
+  return `<form id="task-form" class="panel" novalidate>
+    <div class="panel-header"><h2>Plan a task</h2><span class="hint">A small next step is enough.</span></div>
+    <div class="field"><label for="task-title">Task name</label><input id="task-title" name="title" maxlength="140" required placeholder="e.g. Review biology lecture notes"></div>
+    <div class="field"><label for="course">Course or project</label><input id="course" name="course" maxlength="70" placeholder="e.g. Biology 101"></div>
+    <div class="field-pair">
+      <div class="field"><label for="due-date">Finish by (date & time)</label><input id="due-date" name="dueDate" type="datetime-local"></div>
+      <div class="field"><label for="reminder-at">Reminder (date & time)</label><input id="reminder-at" name="reminderAt" type="datetime-local"></div>
+    </div>
+    <div class="field"><label for="priority">Priority</label><select id="priority" name="priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></div>
+    <p class="hint">Reminders appear while Orbit is open. Enable browser notifications in Settings to get a system alert.</p>
+    <p class="error-message" id="task-error" role="alert"></p>
+    <button class="button primary" type="submit">Add to my plan <span aria-hidden="true">→</span></button>
+  </form>`;
+}
+
+function renderProgressDashboard(tasks, completed, percent) {
+  const completedRecords = tasks.filter((task) => task.completed).map((task) => {
+    const time = Date.parse(task.completedAt || task.updatedAt || "");
+    const date = Number.isFinite(time) ? new Date(time) : null;
+    return { task, date, dayKey: date ? localDateKey(date) : "" };
+  });
+  const countsByDay = new Map();
+  for (const record of completedRecords) {
+    if (record.dayKey) countsByDay.set(record.dayKey, (countsByDay.get(record.dayKey) || 0) + 1);
+  }
+
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - 6 + index);
+    return {
+      date,
+      key: localDateKey(date),
+      label: new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date),
+      count: countsByDay.get(localDateKey(date)) || 0,
+    };
+  });
+  const weekTotal = days.reduce((total, day) => total + day.count, 0);
+  const maxDayCount = Math.max(1, ...days.map((day) => day.count));
+  const completionDays = new Set(completedRecords.map((record) => record.dayKey).filter(Boolean));
+  const streakDate = new Date();
+  streakDate.setHours(0, 0, 0, 0);
+  if (!completionDays.has(localDateKey(streakDate))) streakDate.setDate(streakDate.getDate() - 1);
+  let streak = 0;
+  while (completionDays.has(localDateKey(streakDate))) {
+    streak += 1;
+    streakDate.setDate(streakDate.getDate() - 1);
+  }
+
+  const bars = days.map((day, index) => {
+    const height = day.count ? Math.max(10, Math.round((day.count / maxDayCount) * 100)) : 0;
+    return `<div class="weekly-chart-day" role="img" aria-label="${day.count} tasks completed on ${escapeHtml(day.label)}">
+      <span class="weekly-chart-count">${day.count}</span>
+      <div class="weekly-chart-track"><div class="weekly-chart-bar" style="--bar-height:${height}%;--bar-delay:${index * 65}ms"></div></div>
+      <span class="weekly-chart-label">${escapeHtml(day.label)}</span>
+    </div>`;
+  }).join("");
+  const recentWins = completedRecords.slice().sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0)).slice(0, 3);
+  const recentItems = recentWins.map(({ task, date }) => `<li>
+      <span class="recent-win-check" aria-hidden="true">✓</span>
+      <span class="recent-win-copy"><strong>${escapeHtml(task.title)}</strong><small>${date ? `Completed ${escapeHtml(formatTaskDateTime(date.toISOString()))}` : "Completed"}</small></span>
+    </li>`).join("");
+  const streakLabel = `${streak} ${streak === 1 ? "day" : "days"}`;
+
+  return `<div class="progress-dashboard">
+    <section class="panel progress-panel">
+      <div class="panel-header"><h2>Your momentum</h2><span class="hint">A little progress adds up</span></div>
+      <div class="progress-panel-layout">
+        <div class="progress-overview">
+          <div class="progress-ring" role="img" aria-label="${percent}% of tasks completed">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="progress-ring-track" cx="60" cy="60" r="48" pathLength="100"></circle><circle class="progress-ring-value" cx="60" cy="60" r="48" pathLength="100" style="--ring-offset:${100 - percent}"></circle></svg>
+            <div class="progress-ring-label"><strong>${percent}%</strong><span>complete</span></div>
+          </div>
+          <div class="progress-copy">
+            <strong>${completed} of ${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} complete</strong>
+            <p>${completed ? "Every finished task is progress worth celebrating." : "Complete a task to start building your progress trail."}</p>
+            <div class="progress-highlights">
+              <div><strong>${weekTotal}</strong><span>last 7 days</span></div>
+              <div><strong>🔥 ${streakLabel}</strong><span>current streak</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="weekly-activity">
+          <div class="weekly-activity-heading"><strong>Daily completions</strong><span>Last 7 days</span></div>
+          <div class="weekly-chart">${bars}</div>
+        </div>
+      </div>
+    </section>
+    <section class="panel recent-wins-panel">
+      <div class="panel-header"><h2>Recent wins</h2><span class="hint">Keep your momentum</span></div>
+      ${recentItems ? `<ol class="recent-wins-list">${recentItems}</ol>` : `<div class="progress-empty"><span aria-hidden="true">✦</span><strong>Your next win starts small.</strong><p>Check off a task to see it here.</p></div>`}
+    </section>
+  </div>`;
+}
+
+function onboardingCard(state) {
+  if (localStorage.getItem(`orbit.onboarded.${state.user.id}`)) return "";
+  return `<section class="panel"><h2>Welcome to Orbit</h2><ol><li>Add your first task in Tasks.</li><li>Turn on reminders in Settings.</li><li>Ask the AI study coach to plan your session.</li></ol><button class="button primary" type="button" data-action="finish-onboarding">Got it</button></section>`;
+}
+
+function renderMentor(state) {
+  const rows = (state.students || []).map((s) => `<div class="setting-line"><div><strong>${escapeHtml(s.name)}</strong><small>${escapeHtml(s.email)}</small></div><span class="tag">${s.completed}/${s.total} done${s.overdue ? `, ${s.overdue} overdue` : ""}</span></div>`).join("")
+    || `<div class="empty-state">No students have signed up yet.</div>`;
+  const content = `${heading("MENTOR", "Your students", "See progress and share announcements.")}
+    <section class="panel"><h2>Students</h2>${rows}</section>
+    <form id="announcement-form" class="panel" novalidate><h2>Post an announcement</h2>
+      <div class="field"><label for="ann-title">Title</label><input id="ann-title" name="title" maxlength="80" required></div>
+      <div class="field"><label for="ann-message">Message</label><textarea id="ann-message" name="message" maxlength="500" required></textarea></div>
+      <p class="error-message" id="announcement-error" role="alert"></p>
+      <button class="button primary" type="submit">Post announcement</button></form>`;
+  return shell(state, content);
+}
+
+function renderDashboard(state) {
+  const tasks = state.tasks;
+  const pending = tasks.filter((task) => !task.completed);
+  const dueSoon = pending.filter((task) => task.dueDate && task.dueDate.slice(0, 10) <= addDays(7));
+  const completed = tasks.filter((task) => task.completed).length;
+  const percent = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+  const firstName = escapeHtml((state.user.name || "there").split(" ")[0]);
+  const announcement = state.announcements?.length
+    ? state.announcements.map((item) => `<div class="announcement"><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.message)}</p></div>`).join("")
+    : `<div class="empty-state">No new announcements. You're all caught up.</div>`;
+  const list = pending.slice().sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999")).slice(0, 4);
+  const content = `${onboardingCard(state)}${heading("YOUR OVERVIEW", `Welcome, ${firstName}`, "Here’s what’s happening with your studies today.")}
+    <section class="welcome-card"><div><h2>Make room for focused progress</h2><p>Choose one task, give it your attention, and let the rest wait for a moment.</p></div><button class="button" type="button" data-action="navigate" data-page="coach">Plan a study session <span aria-hidden="true">✦</span></button></section>
+    <div class="stat-grid">
+      <article class="stat-card"><span class="stat-label">Tasks in progress</span><strong class="stat-value">${pending.length}</strong><div class="stat-caption">A little at a time adds up</div></article>
+      <article class="stat-card"><span class="stat-label">Coming up this week</span><strong class="stat-value">${dueSoon.length}</strong><div class="stat-caption">Deadlines in the next 7 days</div></article>
+      <article class="stat-card"><span class="stat-label">Semester progress</span><strong class="stat-value">${percent}%</strong><div class="stat-caption">${completed} tasks completed</div></article>
+    </div>
+    ${renderProgressDashboard(tasks, completed, percent)}
+    <div class="dashboard-grid">
+      <section class="panel"><div class="panel-header"><h2>Up next</h2><button class="text-link" type="button" data-action="navigate" data-page="tasks">View all tasks →</button></div>
+        <div class="task-list">${list.length ? list.map((task) => taskRow(task)).join("") : emptyTasks()}</div>
+      </section>
+      <div>
+        <section class="panel rewards-preview"><div class="panel-header"><h2>Your rewards</h2><button class="text-link" type="button" data-action="navigate" data-page="rewards">View rewards →</button></div>
+          <div class="reward-preview-points">★ ${state.rewards.balance} <span>Orbit points</span></div>
+          <p>Earn points by task priority: ${taskRewardSummary()}. Complete tasks to build toward a useful reward.</p>
+        </section>
+        <section class="panel announcement-panel"><div class="panel-header"><h2>Updates</h2></div>${announcement}</section>
+      </div>
+    </div>`;
+  return shell(state, content);
+}
+
+function renderTasks(state) {
+  const filters = ["all", "active", "completed"];
+  const visible = visibleTasksForFilter(state.tasks, state.filter);
+  const filterButtons = filters.map((filter) => `<button class="filter-button ${state.filter === filter ? "active" : ""}" type="button" data-action="filter" data-filter="${filter}">${filter[0].toUpperCase() + filter.slice(1)}</button>`).join("");
+  const content = `${heading("YOUR WORKSPACE", "Tasks & deadlines", `Set a finish-by time and reminder for each task below. When you finish, check its box to earn points (${taskRewardSummary()}); Orbit can’t verify work automatically.`, '<button class="button primary" type="button" data-action="focus-task">＋ New task</button>')}
+    <div class="task-filters">${filterButtons}</div><p class="task-archive-note">When you add a task, the oldest completed task leaves All and stays in Completed.</p>
+    <div class="dashboard-grid"><section class="panel tasks-panel"><div class="panel-header"><h2>${visible.length} ${visible.length === 1 ? "task" : "tasks"}</h2><span class="hint">${state.localOnly || !state.online ? "Changes saved on this device" : "Changes sync automatically"}</span></div>
+      <div class="task-list">${visible.length ? visible.map((task) => taskRow(task, { showActions: true })).join("") : emptyTasks("No tasks match this filter.")}</div>
+    </section><div id="task-form-container">${taskForm()}</div></div>`;
+  return shell(state, content);
+}
+
+function visibleTasksForFilter(tasks, filter) {
+  return tasks.filter((task) => filter === "all"
+    ? !task.archivedFromAll
+    : filter === "active" ? !task.completed : task.completed);
+}
+
+function renderStudyPlan(state) {
+  const result = state.studyPlan
+    ? `<div class="study-plan-result" role="status"><strong>${escapeHtml(state.studyPlan.summary)}</strong><ol>${state.studyPlan.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol><small>Available time: ${state.studyPlan.minutes} minutes</small></div>`
+    : "";
+  return `<section class="panel study-planner"><div class="panel-header"><h2>Plan a study session</h2><span class="hint">A fast plan, based on your tasks</span></div>
+    <p>Choose how much time you have. Orbit orders unfinished tasks by finish-by time and priority, with focused 25-minute blocks and short breaks.</p>
+    <form id="study-plan-form" novalidate>
+      <div class="field-pair">
+        <div class="field"><label for="study-minutes">Available study time (minutes)</label><input id="study-minutes" name="minutes" type="number" min="10" max="240" step="5" value="45" required></div>
+        <div class="field"><label for="study-focus">Session goal (optional)</label><input id="study-focus" name="focus" maxlength="100" placeholder="e.g. Prepare for Friday’s quiz"></div>
+      </div>
+      <p class="error-message" id="study-plan-error" role="alert">${escapeHtml(state.studyPlanError || "")}</p>
+      <button class="button primary" type="submit" ${state.studyPlanBusy ? "disabled" : ""}>${state.studyPlanBusy ? "Building plan…" : "Build my plan"} <span aria-hidden="true">→</span></button>
+    </form>${result}
+  </section>`;
+}
+
+function renderRewards(state) {
+  const completedTasks = state.rewards.completedTaskIds.length;
+  const nextBadge = REWARD_BADGES.find((badge) => completedTasks < badge.tasks);
+  const previousThreshold = REWARD_BADGES.slice().reverse().find((badge) => completedTasks >= badge.tasks)?.tasks || 0;
+  const badgeProgress = nextBadge
+    ? Math.max(0, Math.min(100, Math.round(((completedTasks - previousThreshold) / (nextBadge.tasks - previousThreshold)) * 100)))
+    : 100;
+  const earnedBadges = REWARD_BADGES.filter((badge) => completedTasks >= badge.tasks).length;
+  const badges = REWARD_BADGES.map((badge) => {
+    const earned = completedTasks >= badge.tasks;
+    return `<article class="reward-badge ${earned ? "earned" : "locked"}">
+      <span class="reward-badge-icon" aria-hidden="true">${earned ? "★" : "☆"}</span>
+      <div><strong>${escapeHtml(badge.title)}</strong><p>${escapeHtml(badge.description)}</p></div>
+      <span class="tag">${earned ? "Earned" : `${badge.tasks} ${badge.tasks === 1 ? "task" : "tasks"}`}</span>
+    </article>`;
+  }).join("");
+  const rewardCards = REDEEMABLE_REWARDS.map((reward) => {
+    const canRedeem = state.rewards.balance >= reward.points;
+    const pointsNeeded = reward.points - state.rewards.balance;
+    return `<article class="reward-card">
+      <div class="reward-card-icon" aria-hidden="true">✦</div>
+      <div class="reward-card-copy"><strong>${escapeHtml(reward.title)}</strong><p>${escapeHtml(reward.description)}</p></div>
+      <span class="reward-cost">${reward.points} points</span>
+      <button class="button ${canRedeem ? "primary" : "secondary"}" type="button" data-action="redeem-reward" data-reward-id="${escapeHtml(reward.id)}" ${canRedeem ? "" : "disabled"}>
+        ${canRedeem ? "Redeem reward" : `Earn ${pointsNeeded} more`}
+      </button>
+    </article>`;
+  }).join("");
+  const history = state.rewards.redemptions.slice(-5).reverse().map((redemption) => {
+    const reward = REDEEMABLE_REWARDS.find((item) => item.id === redemption.rewardId);
+    const date = new Date(redemption.redeemedAt);
+    const dateText = Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
+    return `<li><span>${escapeHtml(reward?.title || "Reward redeemed")}</span><span>−${redemption.points} points · ${escapeHtml(dateText)}</span></li>`;
+  }).join("");
+  const content = `${heading("A LITTLE EXTRA MOTIVATION", "Your rewards", "Celebrate your progress with points, milestones, and well-earned breaks.")}
+    <div class="reward-summary">
+      <section class="panel reward-balance"><div class="reward-balance-main"><span class="eyebrow">AVAILABLE TO SPEND</span><strong>★ ${state.rewards.balance}</strong><small>${state.rewards.totalEarned} points earned in total</small></div>
+        <div class="reward-progress"><div class="progress-note"><span>${nextBadge ? `Next badge: ${escapeHtml(nextBadge.title)}` : "All badges earned!"}</span><span>${nextBadge ? `${completedTasks}/${nextBadge.tasks} tasks` : `${completedTasks} tasks`}</span></div><div class="progress-track"><div class="progress-fill" style="width:${badgeProgress}%"></div></div><small>Points per completed task — ${taskRewardSummary()}.</small></div>
+      </section>
+      <section class="panel reward-count"><span class="eyebrow">MILESTONES</span><strong>${completedTasks}</strong><small>tasks completed · ${earnedBadges} of ${REWARD_BADGES.length} badges earned</small></section>
+    </div>
+    <section class="panel reward-section"><div class="panel-header"><h2>Milestone badges</h2><span class="hint">${earnedBadges}/${REWARD_BADGES.length} unlocked</span></div><div class="reward-badges">${badges}</div></section>
+    <section class="panel reward-section"><div class="panel-header"><h2>Redeem your points</h2><span class="hint">Pick a reward that helps you recharge.</span></div><div class="reward-catalog">${rewardCards}</div></section>
+    ${history ? `<section class="panel reward-section"><div class="panel-header"><h2>Recently redeemed</h2></div><ul class="reward-history">${history}</ul></section>` : ""}`;
+  return shell(state, content);
+}
+
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function plannerList(state, name) {
+  try { return JSON.parse(localStorage.getItem(`orbit.${name}.${state.user.id}`)) || []; } catch { return []; }
+}
+
+function clock(time) {
+  const hour = Number(time.slice(0, 2));
+  return `${hour % 12 || 12}:${time.slice(3, 5)} ${hour >= 12 ? "PM" : "AM"}`;
+}
+
+function dayItems(state, dateKey) {
+  const weekday = new Date(`${dateKey}T12:00:00`).getDay();
+  const items = plannerList(state, "sessions").filter((s) => Number(s.day) === weekday)
+    .map((s) => ({ time: s.start, text: `${s.subject}, ${clock(s.start)}, ${s.mins} min`, kind: "Study" }));
+  state.tasks.filter((t) => !t.completed && t.dueDate && t.dueDate.slice(0, 10) === dateKey)
+    .forEach((t) => items.push({ time: t.dueDate.slice(11, 16) || "23:59", text: `${t.title} is due`, kind: "Task" }));
+  plannerList(state, "exams").filter((x) => x.date === dateKey)
+    .forEach((x) => items.push({ time: x.time, text: `${x.subject} exam at ${clock(x.time)}`, kind: "Exam" }));
+  return items.sort((a, b) => a.time.localeCompare(b.time));
+}
+
+function plannerRows(items) {
+  return items.map((i) => `<div class="setting-line"><div><strong>${escapeHtml(i.text)}</strong></div><span class="tag">${i.kind}</span></div>`).join("");
+}
+
+function renderPlanner(state) {
+  const sessions = plannerList(state, "sessions").sort((a, b) => ((a.day + 6) % 7) - ((b.day + 6) % 7) || a.start.localeCompare(b.start));
+  const exams = plannerList(state, "exams").sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  let timeline;
+  if (state.plannerView === "week") {
+    const monday = new Date();
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    timeline = [...Array(7)].map((_, i) => {
+      const d = new Date(monday); d.setDate(monday.getDate() + i);
+      const rows = plannerRows(dayItems(state, localDateKey(d)));
+      return `<h3>${DAY_NAMES[d.getDay()]} ${d.getDate()}</h3>${rows || `<div class="empty-state">Nothing planned.</div>`}`;
+    }).join("");
+  } else {
+    timeline = plannerRows(dayItems(state, localDateKey())) || `<div class="empty-state">Nothing planned for today. Add a study session below.</div>`;
+  }
+  const dayOptions = [1, 2, 3, 4, 5, 6, 0].map((d) => `<option value="${d}">${DAY_NAMES[d]}</option>`).join("");
+  const table = state.timetable
+    ? `<table><tr><th>Time</th><th>Subject</th><th>After</th></tr>${state.timetable.map((r) => `<tr><td>${r.time}</td><td>${escapeHtml(r.subject)}</td><td>${r.brk} min break</td></tr>`).join("")}</table><small>Subjects with closer exams get more sessions. Starts at 16:00.</small>` : "";
+  const content = `${heading("PLANNER", "Study planner", "Your sessions, deadlines and exams in one place.")}
+    <section class="panel"><div class="panel-header"><h2>${state.plannerView === "week" ? "This week" : "Today"}</h2>
+      <div><button class="button secondary" type="button" data-action="planner-view" data-view="day">Day</button> <button class="button secondary" type="button" data-action="planner-view" data-view="week">Week</button></div></div>${timeline}</section>
+    <form id="session-form" class="panel" novalidate><h2>Add a study session</h2>
+      <div class="field"><label for="s-subject">Subject</label><input id="s-subject" name="subject" maxlength="60" required></div>
+      <div class="field"><label for="s-day">Day</label><select id="s-day" name="day">${dayOptions}</select></div>
+      <div class="field"><label for="s-start">Start time</label><input id="s-start" name="start" type="time" required></div>
+      <div class="field"><label for="s-mins">Minutes</label><input id="s-mins" name="mins" type="number" min="15" max="240" step="5" value="45" required></div>
+      <p class="error-message" id="session-error" role="alert"></p><button class="button primary" type="submit">Add session</button>
+      ${sessions.map((s) => `<div class="setting-line"><div><strong>${escapeHtml(s.subject)}</strong><small>${DAY_NAMES[s.day]}, ${clock(s.start)}, ${s.mins} min</small></div><button class="button secondary" type="button" data-action="delete-session" data-id="${escapeHtml(s.id)}">Remove</button></div>`).join("")}</form>
+    <form id="exam-form" class="panel" novalidate><h2>Exam reminders</h2>
+      <div class="field"><label for="e-subject">Exam subject</label><input id="e-subject" name="subject" maxlength="60" required></div>
+      <div class="field"><label for="e-date">Exam date</label><input id="e-date" name="date" type="date" required></div>
+      <div class="field"><label for="e-time">Exam time</label><input id="e-time" name="time" type="time" value="09:00" required></div>
+      <div class="field"><label for="e-lead">Remind me</label><select id="e-lead" name="lead"><option value="1">1 day before</option><option value="2">2 days before</option><option value="7">7 days before</option></select></div>
+      <p class="error-message" id="exam-error" role="alert"></p><button class="button primary" type="submit">Add exam</button>
+      ${exams.map((x) => `<div class="setting-line"><div><strong>${escapeHtml(x.subject)}</strong><small>${escapeHtml(x.date)} ${clock(x.time)}, reminder ${x.lead} day${x.lead > 1 ? "s" : ""} before${x.notified ? " (sent)" : ""}</small></div><button class="button secondary" type="button" data-action="delete-exam" data-id="${escapeHtml(x.id)}">Remove</button></div>`).join("")}</form>
+    <form id="generator-form" class="panel" novalidate><h2>Timetable builder</h2>
+      <div class="field"><label for="g-hours">Study hours today</label><input id="g-hours" name="hours" type="number" min="1" max="12" value="3" required></div>
+      <div class="field"><label for="g-break">Break length (minutes)</label><input id="g-break" name="brk" type="number" min="5" max="30" value="10" required></div>
+      <div class="field"><label for="g-subjects">Subjects (optional exam date after a colon)</label><input id="g-subjects" name="subjects" placeholder="Maths:2026-12-30, Physics, English" required></div>
+      <p class="error-message" id="generator-error" role="alert"></p><button class="button primary" type="submit">Build timetable</button>${table}</form>
+    <section class="panel"><h2>Reminders</h2><p>Task reminders use the reminder time you set when adding a task. Exam reminders appear here and as notifications when enabled in Settings.</p><button class="button secondary" type="button" data-action="test-reminder">Send test reminder</button></section>`;
+  return shell(state, content);
+}
+
+function renderCoach(state) {
+  const messages = state.aiMessages.length
+    ? state.aiMessages.map((m) => `<div class="chat-message ${m.role}">${formatCoachMessage(m.content)}</div>`).join("")
+    : `<div class="empty-state">Ask about your tasks, deadlines, exams or study tips.</div>`;
+  const chips = ["What is overdue?", "What should I study today?", "How am I doing?", "Give me focus tips"]
+    .map((q) => `<button class="button secondary" type="button" data-action="ask" data-q="${q}">${q}</button>`).join(" ");
+  return shell(state, `${heading("STUDY COACH", "Ask Orbit", "Answers come from your own tasks and exams using built-in rules. Nothing leaves your device.")}
+    <section class="panel">${messages}<div>${chips}</div>
+      <form id="chat-form" class="chat-form" novalidate><div class="field"><label class="sr-only" for="chat-question">Ask Orbit</label><textarea id="chat-question" name="question" maxlength="300" required placeholder="Ask about your tasks…"></textarea></div>
+      <button class="button primary" type="submit">Ask Orbit</button></form></section>`);
+}
+
+function renderSettings(state) {
+  const content = `${heading("MAKE IT YOURS", "Settings", "Tune your study space to work the way you do.")}
+    <div class="settings-grid"><div>
+      <section class="panel settings-section"><h2>Study coach</h2><p>Orbit answers using built-in rules and your own tasks. No AI service is used and nothing leaves your device.</p></section>
+      <section class="panel settings-section"><h2>Appearance</h2><p>Choose a theme that feels comfortable for your eyes.</p>
+        <div class="theme-options" role="radiogroup" aria-label="Appearance">
+          <button class="theme-option ${state.theme === "light" ? "active" : ""}" type="button" role="radio" aria-checked="${state.theme === "light"}" data-action="set-theme" data-theme="light"><span class="theme-swatch light"></span><strong>Light</strong></button>
+          <button class="theme-option ${state.theme === "dark" ? "active" : ""}" type="button" role="radio" aria-checked="${state.theme === "dark"}" data-action="set-theme" data-theme="dark"><span class="theme-swatch dark"></span><strong>Dark</strong></button>
+          <button class="theme-option ${state.theme === "system" ? "active" : ""}" type="button" role="radio" aria-checked="${state.theme === "system"}" data-action="set-theme" data-theme="system"><span class="theme-swatch system"></span><strong>System</strong></button>
+        </div>
+      </section>
+      <section class="panel settings-section"><h2>Reminders</h2><p>Per-task reminders appear while Orbit is open. Enable browser notifications for system alerts.</p>
+        <div class="setting-line"><div><strong>Task reminders</strong><small>${state.notifications ? "Notifications are enabled on this device." : "Turn on reminders in your browser."}</small></div><button class="button secondary" type="button" data-action="notifications">${state.notifications ? "Enabled" : "Enable"}</button></div>
+      </section>
+      <section class="panel settings-section"><h2>Account & access</h2><p>${state.localOnly ? "This local profile is stored only in this browser and cannot use mentor features." : "Mentor accounts are invitation-only. Your tasks and study plans are private to your account."}</p>
+        <div class="setting-line"><div><strong>Signed in as ${escapeHtml(state.user.email)}</strong><small>Role: ${escapeHtml(state.user.role || "student")}</small></div><span class="tag">${escapeHtml(state.user.role || "student")}</span></div>
+      </section>
+    </div><aside class="panel settings-section"><h2>${state.localOnly ? "Device-only storage" : "Offline & sync"}</h2><p>${state.localOnly ? "Your data is saved in this browser. It never syncs to a server." : "Orbit keeps a copy of your tasks on this device. New changes queue safely while you’re offline and sync when your connection returns."}</p>
+        <div class="setting-line"><div><strong>${state.tasks.length} tasks saved here</strong><small>${state.localOnly ? "Stored only on this device; no sync is configured." : state.queueSize ? `${state.queueSize} changes waiting to sync` : "Your latest changes are synced."}</small></div><span class="connection-pill ${state.localOnly || !state.online ? "offline" : ""}"><span class="connection-dot"></span>${state.localOnly ? "Device only" : state.online ? "Online" : "Offline"}</span></div>
+        <div class="notice">${state.localOnly ? "This data belongs to this browser profile. Removing its browser data will erase it." : "For shared or public devices, sign out when you’re finished. Local task data is cleared only when you remove site data from your browser."}</div>
+      </aside></div>`;
+  return shell(state, content);
+}
+
+function addDays(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return localDateKey(date);
+}
+
+return {escapeHtml, formatCoachMessage, renderPlanner, renderMentor, renderAuth, renderDashboard, renderTasks, renderCoach, renderRewards, renderSettings};
+})();
+const __m_app = (() => {
+const {api, validDate, localDateKey, localStudyPlan} = __m_api;
+const {newId, sessionStore, TaskStore, RewardStore} = __m_store;
+const {formatCoachMessage, renderPlanner, renderMentor, renderAuth, renderCoach, renderDashboard, renderRewards, renderSettings, renderTasks} = __m_ui;
+
+const root = document.querySelector("#app");
+const THEME_KEY = "orbit.theme";
+const storedTheme = localStorage.getItem(THEME_KEY);
+const initialTheme = ["light", "dark", "system"].includes(storedTheme) ? storedTheme : "system";
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function resolvedTheme(theme = state.theme) {
+  return theme === "system" ? (systemDark.matches ? "dark" : "light") : theme;
+}
+
+function applyTheme(theme) {
+  const resolved = resolvedTheme(theme);
+  document.documentElement.dataset.theme = resolved;
+  document.documentElement.style.colorScheme = resolved;
+  if (typeof state !== "undefined") state.resolvedTheme = resolved;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#141722" : "#4f46e5");
+}
+
+const state = {
+  user: null,
+  token: null,
+  localOnly: false,
+  localAuth: location.protocol === "file:",
+  store: null,
+  rewardStore: null,
+  rewards: { balance: 0, totalEarned: 0, completedTaskIds: [], redemptions: [] },
+  tasks: [],
+  announcements: [],
+  students: [],
+  plannerView: "day",
+  timetable: null,
+  page: "dashboard",
+  filter: "all",
+  signUp: false,
+  online: navigator.onLine,
+  queueSize: 0,
+  coachBusy: false,
+  coachResult: null,
+  coachError: "",
+  studyPlan: null,
+  studyPlanError: "",
+  studyPlanBusy: false,
+  aiReady: false,
+  aiStatus: "Built-in study rules",
+  aiMessages: [],
+  theme: initialTheme,
+  resolvedTheme: "light",
+  notifications: "Notification" in window && Notification.permission === "granted",
+};
+
+applyTheme(state.theme);
+
+let toastTimeout;
+
+function toast(message) {
+  document.querySelector(".toast")?.remove();
+  const element = document.createElement("div");
+  element.className = "toast";
+  element.setAttribute("role", "status");
+  element.textContent = message;
+  document.body.append(element);
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => element.remove(), 3600);
+}
+
+function render() {
+  if (!state.user) {
+    root.innerHTML = renderAuth({
+      signUp: state.signUp,
+      resolvedTheme: state.resolvedTheme,
+      localAuth: state.localAuth,
+    });
+    return;
+  }
+  state.queueSize = state.store.getQueue().length;
+  const renderers = {
+    dashboard: renderDashboard,
+    tasks: renderTasks,
+    coach: renderCoach,
+    rewards: renderRewards,
+    mentor: renderMentor,
+    planner: renderPlanner,
+    settings: renderSettings,
+  };
+  root.innerHTML = renderers[state.page](state);
+}
+
+function formValues(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+function showError(id, message) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = message;
+}
+
+async function requestBackgroundSync() {
+  if (state.localOnly || !("serviceWorker" in navigator)) return;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    if ("sync" in registration) await registration.sync.register("orbit-task-sync");
+  } catch (error) {
+    console.error("Background sync registration failed:", error);
+  }
+}
+
+async function syncQueue() {
+  if (state.localOnly || !state.token || !state.store || !navigator.onLine) return;
+  for (const change of state.store.getQueue()) {
+    if (change.type === "delete") await api.deleteTask(state.token, change.taskId);
+    else await api.saveTask(state.token, change.task);
+    state.store.clearChange(change.changeId);
+  }
+  state.queueSize = state.store.getQueue().length;
+}
+
+async function refreshTasks() {
+  if (state.localOnly || !navigator.onLine || !state.token || !state.store) return;
+  await syncQueue();
+  const tasks = await api.listTasks(state.token);
+  const before = JSON.stringify(state.tasks);
+  state.tasks = state.store.mergeRemote(tasks);
+  try { state.announcements = await api.announcements(state.token); } catch { /* keep the old list */ }
+  state.queueSize = state.store.getQueue().length;
+  if (JSON.stringify(state.tasks) !== before && !document.activeElement?.closest("form")) {
+    state.studyPlan = null;
+    state.studyPlanError = "";
+    render();
+  }
+}
+
+async function startSession({ user, token, localOnly = false }) {
+  sessionStore.saveSession({ user, token, localOnly });
+  state.user = user;
+  state.token = token;
+  state.localOnly = localOnly;
+  state.store = new TaskStore(user.id, !localOnly);
+  state.rewardStore = new RewardStore(user.id);
+  state.rewards = state.rewardStore.getState();
+  state.tasks = state.store.getTasks();
+  state.page = "dashboard";
+  render();
+
+  if (navigator.onLine && !localOnly) {
+    try {
+      await refreshTasks();
+      state.announcements = await api.announcements(token);
+      render();
+    } catch (error) {
+      state.online = false;
+      render();
+      toast(error.message);
+    }
+  }
+}
+
+async function handleAuth(form) {
+  const values = formValues(form);
+  const signUp = state.signUp;
+  if (!form.reportValidity()) return;
+
+  const submitButton = form.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const result = state.localAuth
+      ? signUp ? await globalThis.OrbitLocalAuth.register(values) : await globalThis.OrbitLocalAuth.login(values)
+      : signUp ? await api.register(values) : await api.login(values);
+    await startSession(result);
+  } catch (error) {
+    showError("auth-error", error.message);
+    submitButton.disabled = false;
+  }
+}
+
+function oldestUnarchivedCompletedTask(tasks) {
+  const completedTasks = tasks.filter((task) => task.completed && !task.archivedFromAll);
+  completedTasks.sort((a, b) => {
+    const timeOf = (task) => Date.parse(task.completedAt || task.updatedAt || task.createdAt || "");
+    const timeA = timeOf(a);
+    const timeB = timeOf(b);
+    const orderA = Number.isFinite(timeA) ? timeA : Number.MAX_SAFE_INTEGER;
+    const orderB = Number.isFinite(timeB) ? timeB : Number.MAX_SAFE_INTEGER;
+    return orderA - orderB || String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+  });
+  return completedTasks[0] || null;
+}
+
+async function handleTaskForm(form) {
+  const values = formValues(form);
+  if (!form.reportValidity()) return;
+  const title = values.title.trim();
+  if (title.length < 2) {
+    showError("task-error", "Please enter a task name with at least two characters.");
+    return;
+  }
+  if (values.reminderAt && (!validDate(values.reminderAt) || !values.reminderAt.includes("T")
+    || new Date(values.reminderAt).getTime() <= Date.now())) {
+    showError("task-error", "Choose a valid reminder time in the future.");
+    return;
+  }
+  const taskToArchive = oldestUnarchivedCompletedTask(state.tasks);
+  const now = new Date().toISOString();
+  const task = {
+    id: newId(),
+    title,
+    course: values.course.trim(),
+    dueDate: values.dueDate || "",
+    reminderAt: values.reminderAt || "",
+    priority: values.priority,
+    completed: false,
+    completedAt: "",
+    archivedFromAll: false,
+    createdAt: now,
+    updatedAt: now,
+  };
+  try {
+    state.store.upsert(task);
+  } catch (error) {
+    showError("task-error", `Could not save this task on your device: ${error.message}`);
+    return;
+  }
+  let archiveError = "";
+  if (taskToArchive) {
+    try {
+      state.store.upsert({ ...taskToArchive, archivedFromAll: true, updatedAt: now });
+    } catch (error) {
+      archiveError = error.message;
+    }
+  }
+  state.tasks = state.store.getTasks();
+  state.filter = "all";
+  state.studyPlan = null;
+  state.studyPlanError = "";
+  render();
+  const reminderNotice = task.reminderAt && !state.notifications
+    ? " Enable notifications in Settings to get a system alert."
+    : "";
+  const archiveNotice = !taskToArchive
+    ? ""
+    : archiveError
+      ? ` The task was added, but archiving the oldest completed task failed: ${archiveError}`
+      : " The oldest completed task is now kept in Completed.";
+  toast(`${state.localOnly ? "Saved on this device." : navigator.onLine ? "Task added to your plan." : "Saved on this device. It’ll sync when you’re online."}${archiveNotice}${reminderNotice}`);
+  if (navigator.onLine) {
+    try {
+      await syncQueue();
+      await refreshTasks();
+    } catch (error) {
+      state.online = false;
+      render();
+      toast(`Task saved on this device; sync failed: ${error.message}`);
+    }
+  } else {
+    requestBackgroundSync();
+  }
+}
+
+async function loadStudents() {
+  try {
+    state.students = await api.students(state.token);
+    render();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+async function handleAnnouncement(form) {
+  const values = formValues(form);
+  try {
+    await api.postAnnouncement(state.token, values);
+    form.reset();
+    state.announcements = await api.announcements(state.token);
+    toast("Announcement posted.");
+  } catch (error) {
+    showError("announcement-error", error.message);
+  }
+}
+
+async function handleStudyPlan(form) {
+  if (!form.reportValidity()) return;
+  const values = formValues(form);
+  const minutes = Number(values.minutes);
+  if (!Number.isInteger(minutes) || minutes < 10 || minutes > 240) {
+    showError("study-plan-error", "Choose between 10 and 240 minutes.");
+    return;
+  }
+
+  state.studyPlanBusy = true;
+  state.studyPlanError = "";
+  render();
+  try {
+    const preferences = {
+      minutes,
+      focus: String(values.focus || "").trim(),
+      tasks: state.tasks,
+    };
+    state.studyPlan = state.localOnly
+      ? localStudyPlan(state.tasks, minutes, preferences.focus)
+      : await api.studyPlan(state.token, preferences);
+  } catch (error) {
+    state.studyPlan = null;
+    state.studyPlanError = error.message;
+  } finally {
+    state.studyPlanBusy = false;
+    render();
+  }
+}
+
+function changeTask(id, changes) {
+  const current = state.tasks.find((task) => task.id === id);
+  if (!current) return;
+  const updatedAt = new Date().toISOString();
+  const task = {
+    ...current,
+    ...changes,
+    completedAt: changes.completed === true && !current.completed
+      ? updatedAt
+      : changes.completed === false ? "" : current.completedAt || "",
+    archivedFromAll: changes.completed === false ? false : current.archivedFromAll === true,
+    updatedAt,
+  };
+  try {
+    state.store.upsert(task);
+  } catch (error) {
+    toast(`Could not save this change: ${error.message}`);
+    return;
+  }
+  let rewardMessage = "";
+  let rewardError = "";
+  if (!current.completed && task.completed) {
+    try {
+      if (!state.rewardStore) throw new Error("Rewards are not available for this account.");
+      const result = state.rewardStore.awardTask(task.id, task.priority);
+      state.rewards = result.state;
+      if (result.awarded) rewardMessage = `Task complete! You earned ${getTaskRewardPoints(task.priority)} Orbit points.`;
+    } catch (error) {
+      rewardError = `Task completed, but its reward could not be saved: ${error.message}`;
+    }
+  }
+  state.tasks = state.store.getTasks();
+  state.studyPlan = null;
+  state.studyPlanError = "";
+  render();
+  if (rewardMessage) toast(rewardMessage);
+  if (rewardError) toast(rewardError);
+  if (navigator.onLine) {
+    syncQueue().catch((error) => {
+      state.online = false;
+      render();
+      toast(`Saved locally; sync failed and will retry: ${error.message}`);
+    });
+  } else {
+    requestBackgroundSync();
+  }
+}
+
+const uid = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}${Math.random()}`);
+const loadList = (name) => { try { return JSON.parse(localStorage.getItem(`orbit.${name}.${state.user.id}`)) || []; } catch { return []; } };
+const saveList = (name, list) => localStorage.setItem(`orbit.${name}.${state.user.id}`, JSON.stringify(list));
+
+const TIPS = {
+  focus: "Focus tips:\n- Put your phone in another room.\n- Study in the same quiet spot each day.\n- Use 45-minute blocks with short breaks.",
+  procrastination: "Beating procrastination:\n- Start with just 5 minutes.\n- Do the hardest task first while you are fresh.\n- Plan tomorrow tonight and pick 3 must-do tasks.",
+  general: "Productivity tips:\n- Test yourself instead of rereading.\n- Study at the same time every day.\n- Work backwards from each deadline.",
+};
+
+function coachReply(question) {
+  const q = question.toLowerCase();
+  const today = localDateKey();
+  const days = (t) => (t.dueDate ? Math.round((new Date(t.dueDate.slice(0, 10)) - new Date(today)) / 864e5) : 999);
+  const weight = { high: 0, medium: 1, low: 2 };
+  const open = state.tasks.filter((t) => !t.completed).sort((a, b) => days(a) - days(b) || weight[a.priority] - weight[b.priority]);
+  const when = (t) => (!t.dueDate ? "no due date" : days(t) < 0 ? "overdue" : days(t) === 0 ? "due today" : `due in ${days(t)} day${days(t) === 1 ? "" : "s"}`);
+  const line = (t) => `- ${t.title}${t.course ? ` (${t.course})` : ""}, ${t.priority} priority, ${when(t)}`;
+  const list = (items, n = 6) => items.slice(0, n).map(line).join("\n") + (items.length > n ? `\n...and ${items.length - n} more.` : "");
+  const first = (state.user.name || "there").split(" ")[0];
+  const late = open.filter((t) => days(t) < 0);
+
+  if (/^(hi|hello|hey)\b/.test(q)) return `Hi ${first}! Ask me what is overdue, what to study today, how you are doing, or for study tips.`;
+  if (/overdue|late|missed|behind/.test(q)) return late.length ? `You have ${late.length} overdue task${late.length === 1 ? "" : "s"}:\n${list(late)}\nStart with the first one.` : "You have no overdue tasks. Great work.";
+  if (/tomorrow/.test(q)) { const d = open.filter((t) => days(t) === 1); return d.length ? `Due tomorrow:\n${list(d)}` : "Nothing is due tomorrow."; }
+  if (/study today|what should|today/.test(q)) {
+    const focus = open.filter((t) => days(t) <= 0).slice(0, 3);
+    const pick = focus.length ? focus : open.slice(0, 3);
+    return pick.length ? `Your focus list:\n${list(pick)}` : "You have no open tasks. Enjoy the break.";
+  }
+  if (/week|upcoming|soon|deadline/.test(q)) { const d = open.filter((t) => days(t) >= 0 && days(t) <= 7); return d.length ? `Due in the next 7 days:\n${list(d, 8)}` : "Nothing is due in the next 7 days."; }
+  if (/high priority|urgent|important/.test(q)) { const h = open.filter((t) => t.priority === "high"); return h.length ? `High priority tasks:\n${list(h)}` : "You have no open high priority tasks."; }
+  if (/first|which task|next|priorit/.test(q)) return open.length ? `Start with "${open[0].title}" (${open[0].priority} priority, ${when(open[0])}).${open[1] ? ` Then do "${open[1].title}".` : ""}` : "You have no open tasks.";
+  if (/progress|how am i|done|completed|summary|status/.test(q)) {
+    const total = state.tasks.length, done = total - open.length;
+    return total ? `You have ${total} task${total === 1 ? "" : "s"}: ${done} completed (${Math.round((done / total) * 100)}%), ${open.length} open and ${late.length} overdue.${open[0] ? `\nNext up: ${open[0].title}.` : ""}` : "You have no tasks yet. Add one in Tasks.";
+  }
+  if (/exam|test|quiz/.test(q)) {
+    const exams = loadList("exams").filter((x) => x.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+    return exams.length ? `Upcoming exams:\n${exams.slice(0, 4).map((x) => `- ${x.subject} on ${x.date} at ${clock(x.time)}`).join("\n")}\nWork backwards from the date and schedule revision.` : "No exams saved. Add one in the Study planner to get reminders.";
+  }
+  if (/timetable|schedule|plan/.test(q)) return "Open the Study planner to add sessions, see your day or week, and build a timetable from your study hours and subjects.";
+  if (/announce|mentor/.test(q)) return state.announcements.length ? `Latest announcement: ${state.announcements[0].title}. ${state.announcements[0].message}` : "There are no announcements right now.";
+  if (/procrastinat|motivat|lazy/.test(q)) return TIPS.procrastination;
+  if (/focus|concentrat|distract/.test(q)) return TIPS.focus;
+  if (/tip|productiv|improve|advice/.test(q)) return TIPS.general;
+  const course = [...new Set(state.tasks.map((t) => t.course).filter(Boolean))].find((c) => q.includes(c.toLowerCase()));
+  if (course) { const items = open.filter((t) => t.course === course); return items.length ? `${course}: ${items.length} open.\n${list(items)}` : `Everything in ${course} is done.`; }
+  return "I can answer questions about your tasks and exams: what is overdue or due this week, what to start with, your progress, a course, or study tips.";
+}
+
+function askCoach(question) {
+  state.aiMessages.push({ role: "user", content: question }, { role: "assistant", content: coachReply(question) });
+  render();
+}
+
+function handleCoach(form) {
+  const question = String(formValues(form).question || "").trim();
+  if (question) askCoach(question);
+}
+
+function handleSession(form) {
+  const v = formValues(form);
+  const subject = String(v.subject || "").trim(), mins = Number(v.mins);
+  if (!subject || !v.start || !(mins >= 15 && mins <= 240)) return showError("session-error", "Enter a subject, a start time and 15 to 240 minutes.");
+  saveList("sessions", [...loadList("sessions"), { id: uid(), subject, day: Number(v.day), start: v.start, mins }]);
+  render(); toast("Study session added.");
+}
+
+function handleExam(form) {
+  const v = formValues(form);
+  const subject = String(v.subject || "").trim();
+  if (!subject || !validDate(v.date || "")) return showError("exam-error", "Enter the exam subject and a valid date.");
+  saveList("exams", [...loadList("exams"), { id: uid(), subject, date: v.date, time: v.time || "09:00", lead: Number(v.lead), notified: false }]);
+  if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  render(); toast("Exam reminder added.");
+}
+
+function handleGenerator(form) {
+  const v = formValues(form);
+  const hours = Number(v.hours), brk = Number(v.brk);
+  const subjects = String(v.subjects || "").split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
+    const [name, date] = s.split(":").map((x) => x.trim());
+    const left = date && validDate(date) ? Math.max(1, Math.ceil((new Date(date) - new Date()) / 864e5)) : 14;
+    return { name, weight: 1 / left, count: 0 };
+  });
+  if (!subjects.length || !(hours > 0) || !(brk >= 0)) return showError("generator-error", "Enter study hours and at least one subject.");
+  const length = 45, sessions = Math.max(1, Math.floor((hours * 60) / (length + brk)));
+  const total = subjects.reduce((sum, s) => sum + s.weight, 0);
+  const pad = (n) => String(n).padStart(2, "0");
+  const hm = (m) => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+  const rows = [];
+  let start = 16 * 60;
+  for (let k = 0; k < sessions; k++) {
+    let best = subjects[0], score = -Infinity;
+    subjects.forEach((s) => { const need = (s.weight / total) * (k + 1) - s.count; if (need > score) { score = need; best = s; } });
+    best.count++;
+    rows.push({ time: `${hm(start)} to ${hm(start + length)}`, subject: best.name, brk });
+    start += length + brk;
+  }
+  state.timetable = rows;
+  render();
+}
+
+function announceExams() {
+  if (!state.user) return;
+  const exams = loadList("exams"), now = new Date();
+  let changed = false;
+  for (const x of exams) {
+    const at = new Date(`${x.date}T${x.time}`);
+    if (x.notified || at - x.lead * 864e5 > now) continue;
+    x.notified = true; changed = true;
+    if (at > now) {
+      const message = `Exam reminder: ${x.subject} on ${x.date} at ${clock(x.time)}.`;
+      toast(message);
+      if (state.notifications) { try { new Notification("Orbit", { body: message, icon: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0D%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%234f46e5%22%2F%3E%0D%0A%20%20%3Ccircle%20cx%3D%2231%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%0D%0A%20%20%3Ccircle%20cx%3D%2245%22%20cy%3D%2219%22%20r%3D%224%22%20fill%3D%22%23a5f3fc%22%2F%3E%0D%0A%3C%2Fsvg%3E%0D%0A" }); } catch { /* ignore */ } }
+    }
+  }
+  if (changed) { saveList("exams", exams); if (state.page === "planner") render(); }
+}
+
+root.addEventListener("click", async (event) => {
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+  const { action, page, id, filter } = target.dataset;
+
+  if (action === "toggle-auth") {
+    state.signUp = !state.signUp;
+    render();
+  } else if (action === "toggle-auth-mode") {
+    state.localAuth = !state.localAuth;
+    render();
+  } else if (action === "ask") {
+    askCoach(target.dataset.q);
+  } else if (action === "continue-local") {
+    try {
+      let user = sessionStore.getLocalUser();
+      if (!user || typeof user.id !== "string") {
+        user = { id: `local-${newId()}`, name: "Local student", email: "This device", role: "student" };
+        sessionStore.saveLocalUser(user);
+      }
+      await startSession({ user, token: `local-${user.id}`, localOnly: true });
+    } catch (error) {
+      toast(`Could not start device-only mode: ${error.message}`);
+    }
+  } else if (action === "planner-view") {
+    state.plannerView = target.dataset.view;
+    render();
+  } else if (action === "delete-session" || action === "delete-exam") {
+    const name = action === "delete-session" ? "sessions" : "exams";
+    saveList(name, loadList(name).filter((item) => item.id !== id));
+    render();
+  } else if (action === "test-reminder") {
+    toast("Test reminder: Orbit reminders will look like this.");
+    if (state.notifications) { try { new Notification("Orbit", { body: "This is a test reminder.", icon: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0D%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%234f46e5%22%2F%3E%0D%0A%20%20%3Ccircle%20cx%3D%2231%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%0D%0A%20%20%3Ccircle%20cx%3D%2245%22%20cy%3D%2219%22%20r%3D%224%22%20fill%3D%22%23a5f3fc%22%2F%3E%0D%0A%3C%2Fsvg%3E%0D%0A" }); } catch { /* ignore */ } }
+  } else if (action === "finish-onboarding") {
+    localStorage.setItem(`orbit.onboarded.${state.user.id}`, "1");
+    render();
+  } else if (action === "navigate") {
+    state.page = page;
+    render();
+    if (page === "mentor") loadStudents();
+  } else if (action === "filter") {
+    state.filter = filter;
+    render();
+  } else if (action === "redeem-reward") {
+    const reward = REDEEMABLE_REWARDS.find((item) => item.id === target.dataset.rewardId);
+    if (!reward) {
+      toast("That reward is not available.");
+      return;
+    }
+    if (state.rewards.balance < reward.points) {
+      toast("Complete more tasks to earn enough points for this reward.");
+      return;
+    }
+    if (!window.confirm(`Redeem ${reward.points} points for “${reward.title}”?`)) return;
+    try {
+      if (!state.rewardStore) throw new Error("Rewards are not available for this account.");
+      state.rewards = state.rewardStore.redeem(reward);
+      render();
+      toast(`${reward.title} redeemed. Enjoy your reward!`);
+    } catch (error) {
+      toast(`Could not redeem reward: ${error.message}`);
+    }
+  } else if (action === "focus-task") {
+    document.querySelector("#task-title")?.focus();
+    document.querySelector("#task-form-container")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (action === "toggle-task") {
+    changeTask(id, { completed: target.checked });
+  } else if (action === "delete-task") {
+    if (window.confirm("Delete this task?")) {
+      try {
+        state.store.remove(id);
+      } catch (error) {
+        toast(`Could not delete this task locally: ${error.message}`);
+        return;
+      }
+      state.tasks = state.store.getTasks();
+      state.studyPlan = null;
+      state.studyPlanError = "";
+      render();
+      if (navigator.onLine) {
+        syncQueue().catch((error) => {
+          state.online = false;
+          render();
+          toast(`Deletion saved locally; sync failed: ${error.message}`);
+        });
+      } else {
+        requestBackgroundSync();
+      }
+    }
+  } else if (action === "logout") {
+    state.localAuth = location.protocol === "file:" || state.localOnly;
+    sessionStore.clearSession();
+    state.user = null;
+    state.token = null;
+    state.localOnly = false;
+    state.store = null;
+    state.rewardStore = null;
+    state.rewards = { balance: 0, totalEarned: 0, completedTaskIds: [], redemptions: [] };
+    state.tasks = [];
+    render();
+  } else if (action === "toggle-theme") {
+    const nextTheme = state.resolvedTheme === "dark" ? "light" : "dark";
+    state.theme = nextTheme;
+    localStorage.setItem(THEME_KEY, nextTheme);
+    applyTheme(nextTheme);
+    render();
+  } else if (action === "set-theme") {
+    const nextTheme = target.dataset.theme;
+    if (!["light", "dark", "system"].includes(nextTheme)) return;
+    state.theme = nextTheme;
+    localStorage.setItem(THEME_KEY, nextTheme);
+    applyTheme(nextTheme);
+    render();
+    toast(`Appearance set to ${nextTheme}.`);
+  } else if (action === "notifications") {
+    if (!("Notification" in window)) {
+      toast("This browser does not support notifications.");
+      return;
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      state.notifications = permission === "granted";
+      render();
+      toast(state.notifications ? "Reminders are enabled on this device." : "Notification permission was not granted.");
+      announceDueTasks();
+      announceTaskReminders();
+    } catch (error) {
+      toast(`Could not enable reminders: ${error.message}`);
+    }
+  }
+});
+
+root.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (event.target.id === "auth-form") handleAuth(event.target);
+  if (event.target.id === "task-form") handleTaskForm(event.target);
+  if (event.target.id === "study-plan-form") handleStudyPlan(event.target);
+  if (event.target.id === "chat-form") handleCoach(event.target);
+  if (event.target.id === "session-form") handleSession(event.target);
+  if (event.target.id === "exam-form") handleExam(event.target);
+  if (event.target.id === "generator-form") handleGenerator(event.target);
+  if (event.target.id === "announcement-form") handleAnnouncement(event.target);
+});
+
+root.addEventListener("change", (event) => {
+  if (event.target.name === "role") {
+    const inviteField = document.querySelector("#invite-field");
+    if (inviteField) inviteField.hidden = event.target.value !== "mentor";
+    const code = document.querySelector("#inviteCode");
+    if (code) code.required = false;
+  } else if (event.target.matches("[data-task-field]")) {
+    const { id, taskField } = event.target.dataset;
+    const value = event.target.value;
+    if (!["dueDate", "reminderAt"].includes(taskField)) return;
+    if (taskField === "reminderAt" && value
+      && (!validDate(value) || !value.includes("T") || new Date(value).getTime() <= Date.now())) {
+      toast("Choose a valid reminder time in the future.");
+      render();
+      return;
+    }
+    changeTask(id, { [taskField]: value });
+    if (taskField === "reminderAt") {
+      toast(value && !state.notifications
+        ? "Reminder saved. Enable notifications in Settings for a system alert."
+        : value ? "Reminder saved." : "Reminder removed.");
+    } else {
+      toast("Finish-by time saved.");
+    }
+  }
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (event.data?.type === "SYNC_REQUESTED") {
+      refreshTasks().catch(() => {
+        state.online = false;
+        render();
+      });
+    }
+  });
+}
+
+function announceDueTasks() {
+  if (!state.notifications || !state.user) return;
+  const today = localDateKey();
+  const dueToday = state.tasks.filter((task) => !task.completed && !task.reminderAt && task.dueDate?.slice(0, 10) === today);
+  const reminderKey = `orbit.reminder.${state.user.id}.${today}`;
+  if (!dueToday.length || localStorage.getItem(reminderKey)) return;
+  new Notification("A little Orbit reminder", {
+    body: `${dueToday.length} task${dueToday.length === 1 ? "" : "s"} due today. Pick one small next step.`,
+    icon: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0D%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%234f46e5%22%2F%3E%0D%0A%20%20%3Ccircle%20cx%3D%2231%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%0D%0A%20%20%3Ccircle%20cx%3D%2245%22%20cy%3D%2219%22%20r%3D%224%22%20fill%3D%22%23a5f3fc%22%2F%3E%0D%0A%3C%2Fsvg%3E%0D%0A",
+  });
+  localStorage.setItem(reminderKey, "sent");
+}
+
+function announceTaskReminders() {
+  if (!state.user) return;
+  const now = Date.now();
+  for (const task of state.tasks) {
+    if (task.completed || !task.reminderAt) continue;
+    const reminderTime = new Date(task.reminderAt).getTime();
+    if (!Number.isFinite(reminderTime) || reminderTime > now) continue;
+    const reminderKey = `orbit.task-reminder.${state.user.id}.${task.id}.${task.reminderAt}`;
+    if (localStorage.getItem(reminderKey)) continue;
+    if (state.notifications) {
+      try {
+        new Notification(`Task reminder: ${task.title}`, {
+          body: "It’s time to work on this task.",
+          icon: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0D%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%234f46e5%22%2F%3E%0D%0A%20%20%3Ccircle%20cx%3D%2231%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%0D%0A%20%20%3Ccircle%20cx%3D%2245%22%20cy%3D%2219%22%20r%3D%224%22%20fill%3D%22%23a5f3fc%22%2F%3E%0D%0A%3C%2Fsvg%3E%0D%0A",
+        });
+      } catch (error) {
+        console.error("Could not show task reminder:", error);
+        toast(`Could not show reminder for "${task.title}": ${error.message}`);
+      }
+    } else {
+      toast(`Reminder: ${task.title}`);
+    }
+    localStorage.setItem(reminderKey, "sent");
+  }
+}
+
+window.addEventListener("online", async () => {
+  state.online = true;
+  render();
+  if (state.localOnly) return;
+  try {
+    await refreshTasks();
+    toast("You’re back online. Your plan is up to date.");
+  } catch {
+    state.online = false;
+    render();
+    toast("Could not sync yet. Your changes are still saved here.");
+  }
+});
+
+window.addEventListener("offline", () => {
+  state.online = false;
+  render();
+});
+
+systemDark.addEventListener?.("change", () => {
+  if (state.theme === "system") {
+    applyTheme("system");
+    render();
+  }
+});
+
+setInterval(() => {
+  if (state.user && navigator.onLine) {
+    refreshTasks().catch(() => {
+      state.online = false;
+      render();
+    });
+  }
+}, 60_000);
+setInterval(announceDueTasks, 60 * 60 * 1000);
+setInterval(announceTaskReminders, 30 * 1000);
+setInterval(announceExams, 30 * 1000);
+
+async function boot() {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").catch((error) => console.error("Service worker registration failed:", error));
+  }
+  const user = sessionStore.getUser();
+  const token = sessionStore.getToken();
+  const localOnly = sessionStore.isLocalOnly();
+  if (!user || !token) {
+    render();
+    return;
+  }
+  state.user = user;
+  state.token = token;
+  state.localOnly = localOnly;
+  state.store = new TaskStore(user.id, !localOnly);
+  state.rewardStore = new RewardStore(user.id);
+  state.rewards = state.rewardStore.getState();
+  state.tasks = state.store.getTasks();
+  render();
+  if (navigator.onLine && !localOnly) {
+    try {
+      const session = await api.me(token);
+      state.user = session.user;
+      sessionStore.saveSession({ user: session.user, token });
+      await refreshTasks();
+      state.announcements = await api.announcements(token);
+      render();
+    } catch (error) {
+      if (!error.message.includes("could not be reached")) {
+        sessionStore.clearSession();
+        state.user = null;
+        state.token = null;
+        state.store = null;
+        render();
+        toast(error.message);
+      } else {
+        state.online = false;
+        render();
+      }
+    }
+  }
+  announceDueTasks();
+  announceTaskReminders();
+  announceExams();
+}
+
+boot();
+
+
+})();
+})();
+
+</script>
+  </body>
+</html>

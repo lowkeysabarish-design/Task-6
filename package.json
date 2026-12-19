@@ -1,0 +1,13 @@
+{
+  "name": "orbit-student-planner",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build:offline": "node build-offline.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
